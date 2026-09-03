@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { hoteles, usuarios } from "@/db/schema";
 import { verificarPassword, guardarSesion } from "@/lib/auth";
 import { rutaPublica, ErrorApi } from "@/lib/api";
+import { limitar } from "@/lib/rate-limit";
 
 const Login = z.object({
   email: z.string().trim().toLowerCase().email("Email inválido"),
@@ -18,6 +19,9 @@ const Login = z.object({
  */
 export const POST = rutaPublica(async (req) => {
   const datos = Login.parse(await req.json());
+
+  // Antes de mirar la contraseña: 10 intentos cada 15 min por IP y por email.
+  await limitar(req, "login", datos.email);
 
   const [fila] = await db
     .select({

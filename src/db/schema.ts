@@ -359,6 +359,19 @@ export const chatSessions = pgTable(
   ],
 );
 
+/* ─────────── RATE LIMITING ─────────── */
+
+// Tabla de plataforma, sin hotel_id y fuera de RLS: se consulta ANTES de saber
+// quién es el que llama. Ver src/lib/rate-limit.ts.
+export const limitesIntentos = pgTable("limites_intentos", {
+  // "login:ip:1.2.3.4" o "login:email:x@y.com"
+  clave: text("clave").primaryKey(),
+  intentos: integer("intentos").notNull().default(0),
+  ventanaDesde: timestamp("ventana_desde", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
 /* ─────────── TIPOS ─────────── */
 
 export type Hotel = typeof hoteles.$inferSelect;
