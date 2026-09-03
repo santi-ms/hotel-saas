@@ -67,6 +67,11 @@ end $$;
 -- Estas dos tablas quedan protegidas por la aplicación: solo las tocan las
 -- rutas de src/app/api/auth/*, que están escritas para eso.
 --
+-- Por la misma razón quedan fuera `limites_intentos` y `claves_api`: ambas se
+-- consultan ANTES de saber quién llama. La segunda es justamente la que
+-- traduce la clave de API del chatbot a un hotel_id, así que si estuviera
+-- bajo RLS nunca se podría leer y el bot no podría autenticarse nunca.
+--
 -- CÓMO ENDURECER ESTO (cuando haya clientes pagando, no antes):
 --   1. Crear en Neon un rol `app_runtime` que NO sea dueño de las tablas.
 --   2. grant select, insert, update, delete on all tables to app_runtime.
