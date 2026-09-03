@@ -1,0 +1,72 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { COOKIE_SESION, leerToken } from "@/lib/token";
+
+/*
+ * Protección de rutas a nivel de red. Reemplaza a RutaPrivada.jsx del
+ * original, con una diferencia importante: aquello corría en el navegador y
+ * solo escondía la UI — la API seguía respondiendo a quien tuviera el token.
+ * Esto corre antes de que la página se renderice, y la API además tiene su
+ * propia guarda (rutaProtegida), así que no depende de esto.
+ *
+ * Reglas:
+ *   - Sin sesión y pidiendo una página de la app → /login?volver=<ruta>
+ *   - Con sesión y pidiendo /login o /registro → al panel de su rol
+ *   - Empleado pidiendo una página de dueño → a su panel
+ *   - /api/* no se toca: cada ruta valida por su cuenta y responde 401/403 en
+ *     JSON, que es lo que el cliente espera; una redirección HTML lo rompería.
+ */
+
+const PUBLICAS = new Set(["/", "/login", "/registro"]);
+
+// Páginas que solo el dueño puede ver. El resto de la app es para ambos roles.
+const SOLO_DUEÑO = [
+  "/dueno",
+  "/analytics",
+  "/configuracion-precios",
+  "/agregar-habitacion",
+  "/registrar-gasto",
+  "/usuarios",
+];
+
+function panelDe(rol: string): string {
+  return rol === "dueño" ? "/dueno" : "/empleado";
+}
+
+export async function proxy(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+
+  const token = req.cookies.get(COOKIE_SESION)?.value;
+  const sesion = token ? await leerToken(token) : null;
+
+  if (PUBLICAS.has(pathname)) {
+    // Ya logueado: no tiene sentido mostrarle el login de nuevo.
+    if (sesion && pathname !== "/") {
+      return NextResponse.redirect(new URL(panelDe(sesion.rol), req.url));
+    }
+    return NextResponse.next();
+  }
+
+  if (!sesion) {
+    const login = new URL("/login", req.url);
+    login.searchParams.set("volver", pathname);
+    const respuesta = NextResponse.redirect(login);
+    // Si había cookie pero no validó (vencida, firma vieja), limpiarla para que
+    // el navegador no la siga mandando en cada request.
+    if (token) respuesta.cookies.delete(COOKIE_SESION);
+    return respuesta;
+  }
+
+  if (
+    sesion.rol !== "dueño" &&
+    SOLO_DUEÑO.some((p) => pathname === p || pathname.startsWith(p + "/"))
+  ) {
+    return NextResponse.redirect(new URL("/empleado", req.url));
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  // Todo menos: la API (se protege sola), los assets de Next y archivos estáticos.
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+};
