@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { hoteles, usuarios } from "@/db/schema";
 import { hashearPassword, guardarSesion } from "@/lib/auth";
 import { rutaPublica, ErrorApi } from "@/lib/api";
+import { limitar } from "@/lib/rate-limit";
 
 /*
  * Alta de un hotel nuevo en la plataforma.
@@ -39,6 +40,10 @@ function generarSlug(nombre: string): string {
 
 export const POST = rutaPublica(async (req) => {
   const datos = Registro.parse(await req.json());
+
+  // 5 altas de hotel por hora por IP. Frena el spam de tenants basura, que
+  // además de ensuciar la base consume el plan gratuito de Neon.
+  await limitar(req, "registro");
 
   const [existente] = await db
     .select({ id: usuarios.id })
