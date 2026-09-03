@@ -1,0 +1,92 @@
+-- ============================================================================
+-- Row Level Security — aislamiento entre hoteles a nivel de base de datos.
+--
+-- Correr DESPUÉS de `npm run db:push` (o del primer migrate), porque necesita
+-- que las tablas ya existan:
+--     psql "$DATABASE_URL_UNPOOLED" -f drizzle/0001_rls.sql
+--
+-- POR QUÉ ESTO EXISTE
+-- El helper withTenant() ya filtra por hotel en la aplicación. Esto es la
+-- segunda capa: si algún día una query se olvida del WHERE hotel_id — que es
+-- el bug más común y más caro de un SaaS multi-tenant — Postgres devuelve cero
+-- filas en vez de los datos de otro hotel.
+--
+-- POR QUÉ `FORCE`
+-- `ENABLE ROW LEVEL SECURITY` solo no alcanza: el dueño de la tabla las ignora,
+-- y la app se conecta justamente con el rol dueño de Neon. `FORCE` aplica las
+-- policies también al dueño. Sin FORCE esto sería decorativo.
+--
+-- CÓMO FALLA
+-- current_setting('app.current_hotel_id', true) devuelve NULL si nadie lo fijó.
+-- NULL = NULL da NULL, no true, así que fuera de withTenant() no se ve NADA.
+-- Falla cerrado, que es como tiene que fallar.
+-- ============================================================================
+
+-- ─────────── TABLAS DE DOMINIO ───────────
+-- Acá vive lo que de verdad importa: huéspedes, reservas, plata.
+
+do $$
+declare
+  t text;
+  tablas text[] := array[
+    'habitaciones',
+    'clientes',
+    'reservas',
+    'pedidos',
+    'items_pedido',
+    'gastos',
+    'actividades',
+    'stock',
+    'movimientos_stock',
+    'chat_sessions'
+  ];
+begin
+  foreach t in array tablas loop
+    execute format('alter table %I enable row level security', t);
+    execute format('alter table %I force row level security', t);
+    execute format('drop policy if exists aislamiento_tenant on %I', t);
+    execute format(
+      'create policy aislamiento_tenant on %I
+         using (hotel_id = current_setting(''app.current_hotel_id'', true)::uuid)
+         with check (hotel_id = current_setting(''app.current_hotel_id'', true)::uuid)',
+      t
+    );
+  end loop;
+end $$;
+
+-- ─────────── TABLAS DE AUTENTICACIÓN ───────────
+--
+-- `hoteles` y `usuarios` quedan DELIBERADAMENTE fuera de RLS.
+--
+-- El login tiene que buscar un usuario por email ANTES de saber a qué hotel
+-- pertenece — es la única consulta legítimamente cross-tenant del sistema.
+-- Con FORCE RLS activo esa búsqueda devolvería cero filas y nadie podría
+-- entrar. Un SECURITY DEFINER no lo resuelve: FORCE alcanza también al dueño
+-- de la función.
+--
+-- Estas dos tablas quedan protegidas por la aplicación: solo las tocan las
+-- rutas de src/app/api/auth/*, que están escritas para eso.
+--
+-- CÓMO ENDURECER ESTO (cuando haya clientes pagando, no antes):
+--   1. Crear en Neon un rol `app_runtime` que NO sea dueño de las tablas.
+--   2. grant select, insert, update, delete on all tables to app_runtime.
+--   3. Conectar la app con ese rol (DATABASE_URL apunta a él).
+--   4. Activar RLS en hoteles y usuarios SIN force.
+--   5. Mover el lookup de login a una función security definer, cuyo dueño
+--      sigue siendo el rol original y por lo tanto sí puede saltear las policies.
+-- Con eso el aislamiento pasa a ser total y deja de depender del código.
+
+-- ─────────── VERIFICACIÓN ───────────
+-- Confirma que quedó aplicado. Las 10 tablas de dominio deben aparecer
+-- con rowsecurity = true Y forcerowsecurity = true.
+
+select
+  c.relname            as tabla,
+  c.relrowsecurity     as rls_activo,
+  c.relforcerowsecurity as rls_forzado,
+  (select count(*) from pg_policies p where p.tablename = c.relname) as policies
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public'
+  and c.relkind = 'r'
+order by c.relrowsecurity desc, c.relname;
