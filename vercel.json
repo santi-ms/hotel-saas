@@ -4,6 +4,10 @@
     {
       "path": "/api/cron/purgar-intentos",
       "schedule": "30 4 * * *"
+    },
+    {
+      "path": "/api/cron/checkout",
+      "schedule": "0 14 * * *"
     }
   ]
 }
