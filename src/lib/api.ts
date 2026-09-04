@@ -192,10 +192,37 @@ const MENSAJES_RESTRICCION: Record<string, { mensaje: string; status: number }> 
 
 type ErrorPostgres = { code?: string; constraint?: string };
 
+/*
+ * Drizzle no deja pasar el error de Postgres tal cual: lo envuelve en un
+ * DrizzleQueryError cuyo `message` es siempre "Failed query: insert into ..."
+ * y cuelga el original de `cause`. Leer `error.code` de arriba devuelve
+ * undefined, así que una violación de restricción terminaba como 500
+ * "Error interno" en vez del 409 con el mensaje entendible.
+ *
+ * Se ve justo en el caso que más importa: cuando dos personas reservan la
+ * misma habitación a la vez y la que pierde la carrera se choca contra la
+ * restricción de exclusión en lugar de contra la verificación previa.
+ */
+function buscarErrorPostgres(error: unknown): ErrorPostgres | null {
+  let actual: unknown = error;
+
+  // El tope es por si alguna capa arma un ciclo de causas.
+  for (let salto = 0; actual != null && salto < 10; salto++) {
+    const candidato = actual as ErrorPostgres;
+    if (typeof candidato.code === "string") return candidato;
+    actual = (actual as { cause?: unknown }).cause;
+  }
+
+  return null;
+}
+
 export function traducirErrorPostgres(
   error: unknown,
 ): { mensaje: string; status: number } | null {
-  const { code, constraint } = (error ?? {}) as ErrorPostgres;
+  const postgres = buscarErrorPostgres(error);
+  if (!postgres) return null;
+
+  const { code, constraint } = postgres;
   if (!code) return null;
 
   if (constraint && MENSAJES_RESTRICCION[constraint]) {
