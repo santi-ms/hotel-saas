@@ -23,25 +23,38 @@ propagan solos en ninguna dirección.
 
 ```bash
 npm install
-cp .env.example .env.local          # completar con datos de Neon
-npm run db:push                     # crea las tablas
-npm run db:rls                      # Row Level Security       <- no saltear
-npm run db:rol                      # rol sin BYPASSRLS        <- no saltear
-psql "$DATABASE_URL_UNPOOLED" -f drizzle/0002_reservas_solapamiento.sql
+cp .env.example .env.local     # DATABASE_URL_UNPOOLED sale del panel de Neon
+npm run db:migrar              # esquema + aislamiento + anti-sobreventa
+npm run db:rol                 # crea app_runtime e imprime la DATABASE_URL
+                               # ↑ pegar esa DATABASE_URL en .env.local
+npm run db:verificar           # confirma que quedó todo bien
 npm run dev
 ```
 
-Los tres pasos del medio son obligatorios y ninguno es opcional:
+**`db:rol` no es opcional.** El rol que da el panel de Neon (`neondb_owner`) es
+miembro de `neon_superuser`, que tiene el atributo `BYPASSRLS`: **ignora todas
+las policies, incluso con `FORCE`**. Como las rutas no llevan `where hotel_id`
+—filtra RLS y nada más— usar ese rol significa que cada hotel ve los datos de
+los demás, sin ningún error visible. Por eso `withTenant()` verifica el rol en
+runtime y se niega a ejecutar si puede saltear el aislamiento.
 
-- **`db:rls`** aplica las policies. Sin esto el único filtro entre hoteles es
-  el código de la aplicación.
-- **`db:rol`** crea `app_runtime` e imprime la `DATABASE_URL` que hay que usar.
-  El rol que Neon da por defecto tiene `BYPASSRLS` y **ignora las policies
-  aunque tengan `FORCE`**: sin este paso el punto anterior es decorativo.
-- **`0002`** agrega la restricción que impide sobrevender una habitación.
+`db:migrar` deja cualquier base en el estado correcto y se puede repetir. Aplica
+las migraciones de esquema una sola vez cada una, y vuelve a afirmar siempre las
+policies y la restricción anti-sobreventa — son estado declarado, no un cambio
+puntual: si mañana se agrega una tabla de dominio, lo que hace falta es que ese
+archivo corra de nuevo. Sobre una base creada con `db:push` (que sincroniza el
+esquema sin dejar registro) hay que correr una vez
+`npx tsx scripts/migrar.mts --marcar-aplicadas`.
 
-Los tests de `tests/aislamiento.test.ts` verifican los dos primeros contra
-Postgres real. Si fallan devolviendo filas ajenas, falta `db:rol`.
+`db:verificar` comprueba las cuatro cosas que sostienen el aislamiento y que
+pueden romperse sin tocar una línea de código: el rol sin `BYPASSRLS`, RLS
+activo y forzado en las 10 tablas de dominio, la policy de cada una, y la
+restricción contra sobreventa. Sale con código 1 si algo falla, así que sirve
+en un script de despliegue. Correlo también contra producción:
+
+```bash
+DATABASE_URL="postgresql://..." npm run db:verificar
+```
 
 ### Las dos connection strings de Neon
 
