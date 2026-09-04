@@ -62,6 +62,14 @@ async function pedir<T>(
     // Sesión vencida o inválida. Mismo comportamiento que el interceptor del
     // original: a la pantalla de login. Se evita el loop si ya estamos ahí.
     if (!window.location.pathname.startsWith("/login")) {
+      // Navegación dura a propósito, en contra de lo que sugiere la regla de
+      // ESLint. router.push() conserva el árbol de React montado, y con él los
+      // datos del hotel anterior en el estado de los componentes y en el caché
+      // del router. En un sistema multi-tenant eso significa que la próxima
+      // persona que entre en esa pestaña puede ver, aunque sea un instante,
+      // reservas del hotel de la sesión anterior. Recargar entero es la única
+      // forma barata de garantizar que no queda nada.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/login";
     }
     throw new ErrorApiCliente("Sesión vencida", 401);

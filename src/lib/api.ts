@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ZodError } from "zod";
 import { ErrorAuth, requerirSesion, requerirDueño, type Sesion } from "./auth";
+import { resolverHotelPorClave } from "./claves-api";
 import { withTenant, type TenantDb } from "@/db";
 
 /*
@@ -68,6 +69,46 @@ export function rutaPublica(
   };
 }
 
+export type ContextoBot = {
+  req: NextRequest;
+  hotelId: string;
+  tx: TenantDb;
+};
+
+/**
+ * Para los endpoints del chatbot, que no tienen sesión de usuario.
+ *
+ * Los llama n8n / Evolution API con una clave de API en el header
+ * `X-Clave-Api` (o `Authorization: Bearer hs_...`). La clave se traduce a un
+ * hotel y recién ahí se abre la transacción con el tenant fijado.
+ *
+ * No usar `rutaPublica` para esto: esa NO fija tenant, así que cualquier
+ * consulta de dominio adentro devolvería cero filas por RLS — y las escrituras
+ * fallarían. Estos endpoints escriben en `clientes` y `reservas`.
+ */
+export function rutaBot(handler: (ctx: ContextoBot) => Promise<unknown>) {
+  return async (req: NextRequest): Promise<NextResponse> => {
+    try {
+      const cabecera = req.headers.get("authorization");
+      const clave =
+        req.headers.get("x-clave-api") ??
+        (cabecera?.startsWith("Bearer ") ? cabecera.slice(7) : null);
+
+      const hotelId = await resolverHotelPorClave(clave);
+      if (!hotelId) throw new ErrorApi("Clave de API inválida", 401);
+
+      const resultado = await withTenant(hotelId, (tx) =>
+        Promise.resolve(handler({ req, hotelId, tx })),
+      );
+
+      if (resultado instanceof NextResponse) return resultado;
+      return NextResponse.json(resultado ?? { ok: true });
+    } catch (error) {
+      return manejarError(error);
+    }
+  };
+}
+
 export class ErrorApi extends Error {
   constructor(
     message: string,
@@ -96,8 +137,90 @@ function manejarError(error: unknown): NextResponse {
     );
   }
 
+  const bd = traducirErrorPostgres(error);
+  if (bd) return NextResponse.json({ error: bd.mensaje }, { status: bd.status });
+
   // Un error no previsto no se le muestra al cliente: el mensaje puede filtrar
   // estructura de la base o de la infraestructura. Al log sí va completo.
   console.error("Error no manejado en ruta API:", error);
   return NextResponse.json({ error: "Error interno" }, { status: 500 });
+}
+
+/*
+ * Traducción de violaciones de restricción.
+ *
+ * Las restricciones de la base son la última línea de defensa: atrapan lo que
+ * la validación de la aplicación no vio, sobre todo las carreras entre dos
+ * requests simultáneos. Pero si el error sale crudo, el usuario ve un 500 y
+ * cree que el sistema se rompió, cuando en realidad el sistema lo protegió.
+ *
+ * Cada restricción con nombre propio tiene acá su mensaje en castellano.
+ */
+const MENSAJES_RESTRICCION: Record<string, { mensaje: string; status: number }> =
+  {
+    reservas_sin_solapamiento: {
+      mensaje:
+        "Esa habitación ya está reservada en esas fechas. Actualizá la " +
+        "pantalla para ver la reserva que se cargó.",
+      status: 409,
+    },
+    clientes_hotel_dni_celular_key: {
+      mensaje: "Ya existe un cliente con ese DNI y ese celular.",
+      status: 409,
+    },
+    habitaciones_hotel_numero_key: {
+      mensaje: "Ya existe una habitación con ese número.",
+      status: 409,
+    },
+    stock_hotel_producto_key: {
+      mensaje: "Ya existe un producto con ese nombre.",
+      status: 409,
+    },
+    usuarios_email_key: {
+      mensaje: "Ya hay una cuenta con ese email.",
+      status: 409,
+    },
+    hoteles_slug_key: {
+      mensaje: "Ese identificador de hotel ya está en uso.",
+      status: 409,
+    },
+    reservas_hotel_codigo_key: {
+      mensaje: "Ese código de confirmación ya existe.",
+      status: 409,
+    },
+  };
+
+type ErrorPostgres = { code?: string; constraint?: string };
+
+export function traducirErrorPostgres(
+  error: unknown,
+): { mensaje: string; status: number } | null {
+  const { code, constraint } = (error ?? {}) as ErrorPostgres;
+  if (!code) return null;
+
+  if (constraint && MENSAJES_RESTRICCION[constraint]) {
+    return MENSAJES_RESTRICCION[constraint];
+  }
+
+  switch (code) {
+    // exclusion_violation: hoy solo la usa el solapamiento de reservas.
+    case "23P01":
+      return {
+        mensaje: "Esa habitación ya está reservada en esas fechas.",
+        status: 409,
+      };
+    case "23505":
+      return { mensaje: "Ese registro ya existe.", status: 409 };
+    // foreign_key_violation: se apunta a algo que no existe, o se intenta
+    // borrar algo que todavía está referenciado.
+    case "23503":
+      return {
+        mensaje:
+          "No se puede completar: el registro está vinculado a otro que " +
+          "todavía existe.",
+        status: 409,
+      };
+    default:
+      return null;
+  }
 }
