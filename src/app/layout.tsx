@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { ProveedorToast } from "@/components/Toast";
 import "./globals.css";
 
 /*
@@ -44,7 +45,20 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
         />
       </head>
-      <body className="min-h-full">{children}</body>
+      {/*
+       * ProveedorToast va acá, en el layout raíz y por fuera del grupo (panel),
+       * porque el login también tiene que poder mostrar mensajes: es el mismo
+       * lugar que ocupaba <ToastProvider> alrededor de <App/> en el main.jsx
+       * del original. Sin él, useToast() lanza "useToast debe usarse dentro de
+       * ProveedorToast" y las doce pantallas que lo llaman no llegan a pintar.
+       *
+       * Es un componente de cliente, pero envolver a `children` desde un layout
+       * de servidor no los convierte en cliente: viajan ya renderizados y se
+       * insertan como hijos.
+       */}
+      <body className="min-h-full">
+        <ProveedorToast>{children}</ProveedorToast>
+      </body>
     </html>
   );
 }

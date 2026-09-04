@@ -18,13 +18,35 @@ import { COOKIE_SESION, leerToken } from "@/lib/token";
 
 const PUBLICAS = new Set(["/", "/login", "/registro"]);
 
-// Páginas que solo el dueño puede ver. El resto de la app es para ambos roles.
+/*
+ * Páginas que solo el dueño puede ver. El resto de la app es para ambos roles.
+ *
+ * La lista es exactamente la de App.jsx (RutaPrivada rol="dueño"): /dueno,
+ * /analytics, /agregar-habitacion, /ver-pedidos y /dashboard-stock.
+ *
+ * OJO CON LO QUE NO ESTÁ ACÁ, que es donde se venía yendo de tema:
+ *
+ *   - /configuracion-precios y /registrar-gasto son de AMBOS ROLES
+ *     (rol={["empleado","dueño"]} en el original) y además están en el menú del
+ *     empleado —"Precios" y "Gastos", items 5 y 7—, así que ponerlos acá dejaba
+ *     dos de sus ocho entradas rebotando contra /empleado. Las dos pantallas ya
+ *     se degradan solas para el empleado (`esDueño` esconde la edición de
+ *     precios y el bloque de métricas de gastos) y sus endpoints tampoco piden
+ *     dueño: el recorte por rol es adentro de la pantalla, no en la puerta.
+ *
+ *   - /ver-pedidos y /dashboard-stock sí son exclusivas del dueño y faltaban,
+ *     así que un empleado las abría escribiendo la URL y veía la facturación
+ *     completa del restobar.
+ *
+ * Las rutas que solo el dueño puede TOCAR (crear habitaciones, ver analytics)
+ * están además protegidas en la API con soloDueño; esto es la capa de UI.
+ */
 const SOLO_DUEÑO = [
   "/dueno",
   "/analytics",
-  "/configuracion-precios",
   "/agregar-habitacion",
-  "/registrar-gasto",
+  "/ver-pedidos",
+  "/dashboard-stock",
   "/usuarios",
 ];
 
