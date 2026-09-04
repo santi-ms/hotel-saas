@@ -20,6 +20,23 @@
 -- current_setting('app.current_hotel_id', true) devuelve NULL si nadie lo fijó.
 -- NULL = NULL da NULL, no true, así que fuera de withTenant() no se ve NADA.
 -- Falla cerrado, que es como tiene que fallar.
+--
+-- POR QUÉ EL nullif()
+-- Cuando una transacción que hizo set_config(..., true) termina, el valor no
+-- vuelve a "no fijado" sino a CADENA VACÍA — y ''::uuid no da NULL, tira error
+-- 22P02. En un pool eso significa que la primera consulta sin tenant DESPUÉS de
+-- cualquier request explota con un error de casteo en vez de devolver cero
+-- filas. Sigue sin filtrar datos, pero convierte un bug de la aplicación en un
+-- 500 incomprensible. nullif(..., '') hace que los dos casos (nunca fijado y
+-- fijado-y-expirado) se comporten igual.
+--
+-- ⚠️ ESTO NO ALCANZA SI EL ROL TIENE BYPASSRLS
+-- El rol que Neon da por defecto (neondb_owner) es miembro de neon_superuser,
+-- que tiene BYPASSRLS. Un rol con ese atributo ignora TODAS las policies, con
+-- FORCE y todo. Conectándose así, este archivo entero es decorativo. La
+-- aplicación tiene que conectarse con el rol que crea
+-- scripts/crear-rol-app.mts. Los tests de tests/aislamiento.test.ts lo
+-- verifican.
 -- ============================================================================
 
 -- ─────────── TABLAS DE DOMINIO ───────────
@@ -47,8 +64,8 @@ begin
     execute format('drop policy if exists aislamiento_tenant on %I', t);
     execute format(
       'create policy aislamiento_tenant on %I
-         using (hotel_id = current_setting(''app.current_hotel_id'', true)::uuid)
-         with check (hotel_id = current_setting(''app.current_hotel_id'', true)::uuid)',
+         using (hotel_id = nullif(current_setting(''app.current_hotel_id'', true), '''')::uuid)
+         with check (hotel_id = nullif(current_setting(''app.current_hotel_id'', true), '''')::uuid)',
       t
     );
   end loop;

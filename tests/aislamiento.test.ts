@@ -18,6 +18,32 @@ import { habitaciones, hoteles, usuarios } from "@/db/schema";
 
 const hayBase = Boolean(process.env.DATABASE_URL);
 
+/*
+ * Drizzle envuelve los errores de Postgres en un DrizzleQueryError cuyo
+ * `message` es siempre "Failed query: insert into ...". El error real —con su
+ * código SQLSTATE y su texto— queda colgando en `cause`. Aserciones del tipo
+ * `.rejects.toThrow(/unique/)` miran el envoltorio y no encuentran nada, así
+ * que pasarían igual si la base no hubiera rechazado nada.
+ *
+ * Esto recorre la cadena de causas y junta códigos y mensajes.
+ */
+async function capturarError(fn: () => Promise<unknown>): Promise<string> {
+  try {
+    await fn();
+  } catch (e) {
+    const partes: string[] = [];
+    let actual: unknown = e;
+    while (actual instanceof Error) {
+      const codigo = (actual as { code?: string }).code;
+      if (codigo) partes.push(codigo);
+      partes.push(actual.message);
+      actual = actual.cause;
+    }
+    return partes.join(" | ");
+  }
+  throw new Error("Se esperaba que fallara y no falló");
+}
+
 describe.skipIf(!hayBase)("aislamiento entre tenants", () => {
   let hotelA: string;
   let hotelB: string;
@@ -71,11 +97,15 @@ describe.skipIf(!hayBase)("aislamiento entre tenants", () => {
   });
 
   it("un tenant no puede insertar filas a nombre de otro (WITH CHECK)", async () => {
-    await expect(
+    const error = await capturarError(() =>
       withTenant(hotelA, (tx) =>
         tx.insert(habitaciones).values({ hotelId: hotelB, numero: 99, tipo: "X" }),
       ),
-    ).rejects.toThrow(/row-level security|policy/i);
+    );
+
+    // 42501 = insufficient_privilege, que es como Postgres reporta una
+    // violación de WITH CHECK.
+    expect(error).toMatch(/42501|row-level security|policy/i);
   });
 
   it("un tenant no puede leer una fila ajena aunque conozca su id", async () => {
@@ -142,14 +172,17 @@ describe.skipIf(!hayBase)("aislamiento entre tenants", () => {
       })
       .returning();
 
-    await expect(
+    const error = await capturarError(() =>
       db.insert(usuarios).values({
         hotelId: hotelB,
         email: u.email, // mismo email, otro hotel
         passwordHash: "x",
         rol: "empleado",
       }),
-    ).rejects.toThrow(/unique|duplicate/i);
+    );
+
+    // 23505 = unique_violation.
+    expect(error).toMatch(/23505|unique|duplicate/i);
   });
 });
 
