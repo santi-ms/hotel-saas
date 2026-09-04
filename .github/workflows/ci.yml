@@ -1,0 +1,65 @@
+name: CI
+
+# Los tests de aislamiento son el motivo por el que esto existe.
+#
+# Son los que detectan que un hotel pueda ver los datos de otro, y corren
+# contra Postgres de verdad porque Row Level Security no se puede simular. Si
+# solo se ejecutan cuando alguien se acuerda, tarde o temprano no se ejecutan.
+#
+# Hace falta un secreto en el repositorio:
+#   DATABASE_URL_TEST → una base de prueba con el esquema aplicado y el rol
+#                       app_runtime. Lo natural en Neon es un branch aparte del
+#                       mismo proyecto (el branch "tests" ya existe).
+#
+# Sin ese secreto los tests que necesitan base se saltean solos y el resto del
+# trabajo igual corre, así que un fork sin acceso no queda en rojo.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Tipos
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      # Antes que los tests: si el build no sale, lo demás no importa. Las
+      # variables son de relleno a propósito — el build no toca la base, y esto
+      # comprueba justamente que siga siendo así.
+      - name: Build
+        run: npm run build
+        env:
+          AUTH_SECRET: solo-para-el-build-no-se-usa-para-firmar-nada
+          CRON_SECRET: solo-para-el-build
+
+      - name: Tests de aislamiento entre hoteles
+        run: npm test
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_TEST }}
+          DATABASE_URL_TEST: ${{ secrets.DATABASE_URL_TEST }}
+          AUTH_SECRET: solo-para-los-tests-no-se-usa-para-firmar-nada
+
+      # Comprueba lo que los tests no pueden: que el rol no tenga BYPASSRLS,
+      # que las 10 tablas tengan RLS forzado con su policy, y que esté la
+      # restricción contra sobreventa. Se saltea si no hay base configurada.
+      - name: Estado del aislamiento en la base
+        if: ${{ secrets.DATABASE_URL_TEST != '' }}
+        run: npm run db:verificar
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_TEST }}
