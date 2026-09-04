@@ -1,26 +1,146 @@
 @import "tailwindcss";
 
+/*
+ * Sistema visual portado del frontend original (Tailwind 3 + tailwind.config.js)
+ * a la sintaxis de Tailwind 4, que define el tema acá en CSS.
+ *
+ * Es un port fiel a propósito: el objetivo es que quien hoy usa el sistema no
+ * sienta que le cambiaron la aplicación abajo de los pies.
+ */
+
+@theme {
+  /* ─────────── TIPOGRAFÍA ─────────── */
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* ─────────── RADIOS ─────────── */
+  /*
+   * OJO: esto PISA la escala de Tailwind, igual que el config original.
+   * `rounded-lg` son 4px, no 8. `rounded-xl` son 8px, no 12. `rounded-2xl`
+   * son 12px, no 16. Sin este bloque la aplicación entera se ve bastante más
+   * redondeada que la que usa el hotel, que es el tipo de diferencia que no se
+   * puede señalar pero se nota.
+   */
+
+  --radius: 0.125rem;
+  --radius-sm: 0.125rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1.5rem;
+
+  /* ─────────── PALETA MATERIAL 3 ─────────── */
+  /* La usan el login, la topbar, el sidebar y los botones primarios. */
+
+  --color-primary: #004ac6;
+  --color-primary-container: #2563eb;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #eeefff;
+
+  --color-secondary: #495c95;
+  --color-secondary-container: #acbfff;
+  --color-tertiary: #943700;
+
+  --color-surface: #faf8ff;
+  --color-background: #faf8ff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f2f3ff;
+  --color-surface-container: #eaedff;
+  --color-surface-container-high: #e2e7ff;
+  --color-surface-container-highest: #dae2fd;
+  --color-surface-variant: #dae2fd;
+  --color-surface-dim: #d2d9f4;
+  --color-surface-bright: #faf8ff;
+
+  --color-on-surface: #131b2e;
+  --color-on-surface-variant: #434655;
+  --color-outline: #737686;
+  --color-outline-variant: #c3c6d7;
+
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  --color-inverse-surface: #283044;
+  --color-inverse-primary: #b4c5ff;
+
+  /* La única superficie oscura del sistema. */
+  --color-sidebar: #0f172a;
+}
+
+/*
+ * Tema claro y nada más.
+ *
+ * El original no tenía modo oscuro: ni clase `dark`, ni prefers-color-scheme,
+ * en ningún archivo. La plantilla de Next sí traía un bloque de modo oscuro, y
+ * dejarlo haría que la aplicación cambie de color según la configuración del
+ * sistema operativo de cada empleado. En una pantalla que se mira todo el día
+ * en la recepción, eso es un problema, no una funcionalidad.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-sans);
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
+    -webkit-font-smoothing: antialiased;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /*
+   * Los iconos del sidebar son ligaduras de Material Symbols, no de
+   * lucide-react. Mapear cada uno a su equivalente de lucide cambiaría el
+   * aspecto de la navegación, así que se mantiene la fuente.
+   */
+  .material-symbols-outlined {
+    font-variation-settings:
+      "FILL" 0,
+      "wght" 400,
+      "GRAD" 0,
+      "opsz" 24;
+    vertical-align: middle;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+ * Impresión de tickets.
+ *
+ * La recepción imprime en una térmica de 80mm. Al imprimir se oculta todo
+ * menos el ticket, que pasa a ocupar la hoja entero y sin márgenes.
+ */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .area-impresion,
+  .area-impresion * {
+    visibility: visible;
+  }
+
+  .area-impresion {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sin-imprimir {
+    display: none !important;
+  }
+
+  @page {
+    margin: 0;
+    size: 80mm auto;
+  }
 }

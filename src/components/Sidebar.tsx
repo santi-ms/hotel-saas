@@ -1,0 +1,195 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+/*
+ * Navegación lateral. Port de components/Layout/Sidebar.jsx.
+ *
+ * Dos diferencias con el original, ninguna cosmética:
+ *   - Los items eran <button onClick={navigate(path)}>. Acá son <Link>, así se
+ *     conservan el prefetch, el click derecho, "abrir en pestaña nueva" y el
+ *     estado de foco del navegador.
+ *   - El rol ya no sale de decodificar el JWT en el navegador: lo baja el
+ *     layout desde useSesion() y llega por prop.
+ *
+ * Los iconos son ligaduras de Material Symbols Outlined, no de lucide-react.
+ * La fuente se carga en el layout raíz. Cambiar a lucide cambiaría el aspecto
+ * de toda la navegación, así que no se toca.
+ */
+
+export type RolUsuario = "dueño" | "empleado";
+
+type ItemNav = {
+  etiqueta: string;
+  /** Ligadura de Material Symbols Outlined. */
+  icono: string;
+  ruta: string;
+};
+
+const ITEMS_EMPLEADO: readonly ItemNav[] = [
+  { etiqueta: "Dashboard", icono: "dashboard", ruta: "/empleado" },
+  { etiqueta: "Reservas", icono: "calendar_today", ruta: "/reservas-dia" },
+  { etiqueta: "Pedidos", icono: "receipt_long", ruta: "/registrar-pedido" },
+  { etiqueta: "Ver Reservas", icono: "event_note", ruta: "/ver-reservas" },
+  { etiqueta: "Precios", icono: "sell", ruta: "/configuracion-precios" },
+  { etiqueta: "Stock", icono: "inventory_2", ruta: "/stock" },
+  { etiqueta: "Gastos", icono: "payments", ruta: "/registrar-gasto" },
+  { etiqueta: "Actividades", icono: "local_activity", ruta: "/actividades" },
+];
+
+/*
+ * OJO CON EL ORDEN: el menú del dueño pone Ver Reservas ANTES que Pedidos, al
+ * revés que el del empleado. No es un descuido del original: el dueño mira
+ * reservas todo el día y el empleado carga consumos. Se respeta tal cual.
+ */
+const ITEMS_DUEÑO: readonly ItemNav[] = [
+  { etiqueta: "Dashboard", icono: "dashboard", ruta: "/dueno" },
+  { etiqueta: "Analytics", icono: "bar_chart", ruta: "/analytics" },
+  { etiqueta: "Reservas", icono: "calendar_today", ruta: "/reservas-dia" },
+  { etiqueta: "Ver Reservas", icono: "event_note", ruta: "/ver-reservas" },
+  { etiqueta: "Pedidos", icono: "receipt_long", ruta: "/registrar-pedido" },
+  { etiqueta: "Ver Pedidos", icono: "local_cafe", ruta: "/ver-pedidos" },
+  { etiqueta: "Precios", icono: "sell", ruta: "/configuracion-precios" },
+  { etiqueta: "Stock", icono: "inventory_2", ruta: "/stock" },
+  { etiqueta: "Gastos", icono: "payments", ruta: "/registrar-gasto" },
+  { etiqueta: "Actividades", icono: "local_activity", ruta: "/actividades" },
+  { etiqueta: "Habitaciones", icono: "bed", ruta: "/agregar-habitacion" },
+  { etiqueta: "Clientes", icono: "people", ruta: "/registrar-cliente" },
+];
+
+const CLASES_ITEM =
+  "w-full flex items-center gap-3 px-4 py-2.5 text-left transition-all duration-150 " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400";
+const CLASES_ACTIVO = "bg-blue-600 text-white border-r-4 border-blue-400";
+const CLASES_INACTIVO = "text-slate-400 hover:text-white hover:bg-slate-800";
+
+/** "Hotel Santino" → "HS". Reemplaza al "HS" hardcodeado del original. */
+function iniciales(nombre: string): string {
+  const palabras = nombre.trim().split(/\s+/).filter(Boolean);
+  if (palabras.length === 0) return "H";
+  return palabras
+    .slice(0, 2)
+    .map((p) => p.charAt(0).toUpperCase())
+    .join("");
+}
+
+export type PropsSidebar = {
+  /** Menú a mostrar. Cualquier valor distinto de "dueño" cae en el de empleado. */
+  rol: RolUsuario;
+  /** Cajón abierto en mobile. En md+ el sidebar está siempre visible. */
+  abierto: boolean;
+  /** Se llama al tocar la X, el fondo oscurecido o cualquier item del menú. */
+  alCerrar: () => void;
+  /** POST /api/auth/logout y después a /login. */
+  alCerrarSesion: () => void | Promise<void>;
+  /** Nombre del hotel para la marca. Si falta se muestra un placeholder. */
+  nombreHotel?: string;
+  /** Mientras la sesión no llegó no se sabe qué menú corresponde. */
+  cargando?: boolean;
+};
+
+export default function Sidebar({
+  rol,
+  abierto,
+  alCerrar,
+  alCerrarSesion,
+  nombreHotel,
+  cargando = false,
+}: PropsSidebar) {
+  const pathname = usePathname();
+  const [cerrandoSesion, setCerrandoSesion] = useState(false);
+
+  const items = rol === "dueño" ? ITEMS_DUEÑO : ITEMS_EMPLEADO;
+
+  const cerrarSesion = async () => {
+    setCerrandoSesion(true);
+    try {
+      await alCerrarSesion();
+    } finally {
+      setCerrandoSesion(false);
+    }
+  };
+
+  return (
+    <aside
+      id="menu-lateral"
+      className={`h-screen w-64 fixed left-0 top-0 flex flex-col bg-sidebar text-sm font-medium z-40 transition-transform duration-300 ease-in-out md:translate-x-0 ${
+        abierto ? "translate-x-0" : "-translate-x-full"
+      }`}
+    >
+      <div className="flex flex-col h-full py-8 px-4">
+        {/* Marca + cierre del cajón en mobile */}
+        <div className="flex items-center justify-between px-2 mb-10">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 bg-primary-container flex items-center justify-center rounded-xl shadow-lg flex-shrink-0">
+              <span className="text-white font-extrabold text-base tracking-tighter">
+                {nombreHotel ? iniciales(nombreHotel) : "··"}
+              </span>
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-base font-bold tracking-tight text-white leading-tight truncate">
+                {nombreHotel ?? " "}
+              </h1>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            onClick={alCerrar}
+            aria-label="Cerrar menú"
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              close
+            </span>
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-0.5 overflow-y-auto" aria-label="Secciones del sistema">
+          {cargando
+            ? /* El menú de dueño y el de empleado son distintos: mostrar uno y
+                 cambiarlo cuando llega la sesión haría saltar la navegación. */
+              Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3 px-4 py-2.5">
+                  <div className="w-5 h-5 rounded bg-slate-800 animate-pulse" />
+                  <div className="h-3 w-24 rounded bg-slate-800 animate-pulse" />
+                </div>
+              ))
+            : items.map((item) => {
+                // Igualdad exacta, igual que el original: no hay subrutas.
+                const activo = pathname === item.ruta;
+                return (
+                  <Link
+                    key={item.ruta}
+                    href={item.ruta}
+                    onClick={alCerrar}
+                    aria-current={activo ? "page" : undefined}
+                    className={`${CLASES_ITEM} ${activo ? CLASES_ACTIVO : CLASES_INACTIVO}`}
+                  >
+                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                      {item.icono}
+                    </span>
+                    <span>{item.etiqueta}</span>
+                  </Link>
+                );
+              })}
+        </nav>
+
+        <div className="mt-auto pt-4 border-t border-slate-800/50">
+          <button
+            type="button"
+            onClick={cerrarSesion}
+            disabled={cerrandoSesion}
+            className={`${CLASES_ITEM} ${CLASES_INACTIVO} disabled:opacity-60 disabled:cursor-not-allowed`}
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              logout
+            </span>
+            <span>{cerrandoSesion ? "Cerrando sesión…" : "Cerrar Sesión"}</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  );
+}
