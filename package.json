@@ -13,7 +13,8 @@
     "db:studio": "drizzle-kit studio",
     "db:rls": "tsx scripts/aplicar-rls.mts",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "db:rol": "tsx scripts/crear-rol-app.mts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

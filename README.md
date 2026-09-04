@@ -23,14 +23,25 @@ propagan solos en ninguna dirección.
 
 ```bash
 npm install
-cp .env.example .env.local     # completar con datos de Neon
-npm run db:push                # crea las tablas
-npm run db:rls                 # aplica Row Level Security  <- no saltear
+cp .env.example .env.local          # completar con datos de Neon
+npm run db:push                     # crea las tablas
+npm run db:rls                      # Row Level Security       <- no saltear
+npm run db:rol                      # rol sin BYPASSRLS        <- no saltear
+psql "$DATABASE_URL_UNPOOLED" -f drizzle/0002_reservas_solapamiento.sql
 npm run dev
 ```
 
-`db:rls` es obligatorio. Sin ese paso las tablas quedan sin aislamiento a nivel
-de base y el único filtro entre hoteles es el código de la aplicación.
+Los tres pasos del medio son obligatorios y ninguno es opcional:
+
+- **`db:rls`** aplica las policies. Sin esto el único filtro entre hoteles es
+  el código de la aplicación.
+- **`db:rol`** crea `app_runtime` e imprime la `DATABASE_URL` que hay que usar.
+  El rol que Neon da por defecto tiene `BYPASSRLS` y **ignora las policies
+  aunque tengan `FORCE`**: sin este paso el punto anterior es decorativo.
+- **`0002`** agrega la restricción que impide sobrevender una habitación.
+
+Los tests de `tests/aislamiento.test.ts` verifican los dos primeros contra
+Postgres real. Si fallan devolviendo filas ajenas, falta `db:rol`.
 
 ### Las dos connection strings de Neon
 
@@ -129,24 +140,35 @@ código. Ahora es por hotel, que es lo mínimo para vender fuera del país.
 
 **Hecho**
 
-- Esquema multi-tenant completo — 12 tablas, todas con `hotel_id`
-- RLS con `FORCE` sobre las 10 tablas de dominio
-- Auth: signup de hotel, login, logout, sesión, alta de empleados
-- Lógica porteada: precio dinámico y búsqueda de disponibilidad
-- `rutaProtegida()`, el envoltorio que hace difícil olvidarse del tenant
-- Typecheck y build de producción en verde
+- Esquema multi-tenant completo — 14 tablas, todas las de dominio con `hotel_id`
+- RLS con `FORCE` sobre las 10 tablas de dominio, más el rol `app_runtime`
+  sin `BYPASSRLS` (las dos cosas hacen falta; ver más arriba)
+- Restricción de exclusión contra la sobreventa, verificada con 6 pedidos
+  simultáneos por la misma habitación: entra uno y los otros cinco reciben 409
+- Auth: signup de hotel, login, logout, sesión, alta de empleados, rate limiting
+- **Los 60 endpoints del backend original**, porteados y revisados uno por uno
+  contra la especificación del código viejo
+- **Las 15 pantallas del panel**, con las mismas rutas, el mismo menú por rol y
+  la misma identidad visual
+- Checkout automático como Vercel Cron, autenticado con `CRON_SECRET`
+- Chatbot de WhatsApp con resolución de hotel por clave de API
+- Typecheck, build de producción y los 7 tests de aislamiento en verde
 
 **Falta**
 
-- Portar los ~64 endpoints restantes: reservas, pedidos, gastos, stock,
-  actividades, clientes, analytics, checkout automático, bot de WhatsApp
-- Portar el frontend (~16.000 líneas de React, de Vite a Next)
-- `checkout-automatico` pasa a **Vercel Cron** — en serverless no hay proceso
-  vivo que lo dispare solo
-- Rate limiting en login y signup (hoy no hay nada que frene fuerza bruta)
 - Facturación y límites por plan (`hoteles.plan` existe pero no se aplica)
-- Onboarding: que un hotel nuevo pueda cargar habitaciones y stock de entrada
-- Tests, sobre todo del aislamiento entre tenants
+- Onboarding guiado: hoy un hotel nuevo entra a un panel vacío. Existe
+  `POST /api/habitaciones/sembrar` para cargar el inventario de una, pero no
+  hay pantalla que lo use.
+- Página de signup. El alta de hotel funciona por API pero no tiene interfaz.
+- Migrar los datos del Hotel Santino, si alguna vez se decide pasarlo acá.
+  Antes hay que correr el reporte de reservas huérfanas del sistema viejo: las
+  filas que marca son las que van a rebotar contra las claves foráneas.
+- Decisiones de producto que quedaron anotadas y sin tomar: separar
+  `forma_pago` en medio de pago y estado de seña (hoy hace las dos cosas), y
+  una tabla de pagos que registre lo que realmente entró — hoy los reportes
+  imputan el total de la estadía al día del check-in aunque solo se haya
+  cobrado la seña.
 
 ### El patrón para portar endpoints
 
