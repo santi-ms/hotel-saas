@@ -1,5 +1,47 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { EncabezadoLanding } from "@/components/landing/EncabezadoLanding";
+import { Hero } from "@/components/landing/Hero";
+import { Funcionalidades } from "@/components/landing/Funcionalidades";
+import { ComoFunciona } from "@/components/landing/ComoFunciona";
+import { PreciosLanding } from "@/components/landing/PreciosLanding";
+import { PreguntasFrecuentes } from "@/components/landing/PreguntasFrecuentes";
+import { CTAFinal } from "@/components/landing/CTAFinal";
+import { PieLanding } from "@/components/landing/PieLanding";
+
+/*
+ * Landing pública. Reemplaza el `redirect("/login")` que había acá: hasta
+ * ahora quien llegaba al dominio sin sesión caía directo en un formulario de
+ * un sistema del que no sabía nada. No había ningún camino entre "me pasaron
+ * el link" y "pago" — este archivo es ese camino.
+ *
+ * src/proxy.ts trata "/" como pública y, junto con /terminos y /privacidad,
+ * NO redirige a quien ya tiene sesión: un dueño logueado que entra al dominio
+ * ve esta misma página (puede volver a su panel por /login, que sí lo manda
+ * directo).
+ *
+ * Server component sin estado propio: el único pedazo con interacción es el
+ * menú de mobile de EncabezadoLanding, que ya trae su "use client".
+ */
+
+export const metadata: Metadata = {
+  title: "Gestión Hotelera — Reservas, restobar y stock para tu hotel",
+  description:
+    "Sistema de gestión para alojamientos de 10 a 30 habitaciones: reservas, restobar, stock, gastos, precios dinámicos y chatbot de WhatsApp. Probá gratis, sin tarjeta.",
+};
 
 export default function Inicio() {
-  redirect("/login");
+  return (
+    <div className="min-h-screen bg-surface">
+      <EncabezadoLanding />
+      <main>
+        <Hero />
+        <Funcionalidades />
+        <ComoFunciona />
+        <PreciosLanding />
+        <PreguntasFrecuentes />
+        <CTAFinal />
+      </main>
+      <PieLanding />
+    </div>
+  );
 }

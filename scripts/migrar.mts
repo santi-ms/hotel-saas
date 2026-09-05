@@ -17,8 +17,8 @@ import { readMigrationFiles } from "drizzle-orm/migrator";
  *      Las aplica el migrador de Drizzle, que lleva registro en la tabla
  *      __drizzle_migrations y corre cada archivo exactamente una vez.
  *
- *   2. POLÍTICAS DE AISLAMIENTO (drizzle/0001_rls.sql).
- *   3. RESTRICCIÓN CONTRA SOBREVENTA (drizzle/0002_reservas_solapamiento.sql).
+ *   2. POLÍTICAS DE AISLAMIENTO (drizzle/siempre/aislamiento.sql).
+ *   3. RESTRICCIÓN CONTRA SOBREVENTA (drizzle/siempre/anti-sobreventa.sql).
  *
  * POR QUÉ 2 Y 3 NO ESTÁN EN EL REGISTRO DE DRIZZLE
  *
@@ -56,7 +56,7 @@ const pool = new Pool({ connectionString: url });
 /** Corre un .sql con varias sentencias. `pg` no acepta multi-sentencia en una
  *  consulta preparada, pero sí en una simple sin parámetros. */
 async function aplicarArchivo(nombre: string, descripcion: string) {
-  const sql = readFileSync(resolve("drizzle", nombre), "utf8");
+  const sql = readFileSync(resolve("drizzle", "siempre", nombre), "utf8");
   await pool.query(sql);
   console.log(`  ok   ${nombre.padEnd(34)} ${descripcion}`);
 }
@@ -132,9 +132,9 @@ try {
 
   /* ── 2 y 3. Estado que se re-afirma siempre ── */
 
-  await aplicarArchivo("0001_rls.sql", "aislamiento entre hoteles");
+  await aplicarArchivo("aislamiento.sql", "aislamiento entre hoteles");
   await aplicarArchivo(
-    "0002_reservas_solapamiento.sql",
+    "anti-sobreventa.sql",
     "restricción anti-sobreventa",
   );
 

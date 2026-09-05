@@ -3,7 +3,7 @@
 --
 -- Correr DESPUÉS de `npm run db:push` (o del primer migrate), porque necesita
 -- que las tablas ya existan:
---     psql "$DATABASE_URL_UNPOOLED" -f drizzle/0001_rls.sql
+--     psql "$DATABASE_URL_UNPOOLED" -f drizzle/siempre/aislamiento.sql
 --
 -- POR QUÉ ESTO EXISTE
 -- El helper withTenant() ya filtra por hotel en la aplicación. Esto es la

@@ -2,7 +2,7 @@
 -- Imposibilitar la sobreventa a nivel de base de datos.
 --
 -- Correr después de las migraciones de tablas:
---     psql "$DATABASE_URL_UNPOOLED" -f drizzle/0002_reservas_solapamiento.sql
+--     psql "$DATABASE_URL_UNPOOLED" -f drizzle/siempre/anti-sobreventa.sql
 --
 -- EL PROBLEMA
 -- Hay tres caminos que crean reservas (el panel de gestión, la reserva web y

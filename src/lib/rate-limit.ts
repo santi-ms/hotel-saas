@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { NextRequest } from "next/server";
-import { db } from "@/db";
+import { db, type TenantDb } from "@/db";
 import { limitesIntentos } from "@/db/schema";
 import { ErrorApi } from "./api";
 
@@ -32,6 +32,23 @@ type Politica = {
 export const POLITICAS = {
   login: { maxIntentos: 10, ventanaMinutos: 15 } satisfies Politica,
   registro: { maxIntentos: 5, ventanaMinutos: 60 } satisfies Politica,
+  // Pedido de recuperación de contraseña: manda un mail, así que el límite es
+  // más estricto que el de login — sin esto cualquiera podría hacer que la
+  // plataforma le mande correos en cadena a un email ajeno.
+  recuperar: { maxIntentos: 5, ventanaMinutos: 60 } satisfies Politica,
+  // Confirmación del enlace. El token tiene 32 bytes de entropía —
+  // adivinarlo a fuerza bruta es inviable igual—, pero no cuesta nada limitar
+  // también los intentos por IP.
+  restablecer: { maxIntentos: 10, ventanaMinutos: 15 } satisfies Politica,
+  // Cambio de la propia contraseña, con sesión. Mismo motivo que login: frena
+  // a quien tenga la sesión (robada o compartida) y quiera adivinar la
+  // contraseña actual probando muchas.
+  password: { maxIntentos: 10, ventanaMinutos: 15 } satisfies Politica,
+  // Emisión de claves de API del chatbot. Un dueño genera una o dos en la vida
+  // del hotel, así que el tope es holgado: existe para que una sesión robada no
+  // pueda sembrar cientos de claves válidas —cada una un acceso permanente a
+  // los endpoints del bot— en el rato que tarda alguien en darse cuenta.
+  clave: { maxIntentos: 20, ventanaMinutos: 60 } satisfies Politica,
 } as const;
 
 /**
@@ -50,14 +67,29 @@ export function ipDe(req: NextRequest): string {
  * Se llama ANTES de verificar la contraseña, así los intentos fallidos y los
  * exitosos cuentan igual — si solo contáramos fallidos, el atacante sabría que
  * acertó porque el contador dejó de subir.
+ *
+ * `conexion` existe por una razón concreta: desde adentro de una ruta envuelta
+ * en `rutaProtegida` ya hay una transacción con una conexión del pool tomada.
+ * Si el contador escribe con el `db` global pide una SEGUNDA conexión sin
+ * soltar la primera, y con el pool lleno todos los requests terminan esperando
+ * una conexión que nadie va a liberar. Es el mismo motivo por el que el bot usa
+ * limitarEnTx (ver src/app/api/bot/maquina-estados.ts). Desde una ruta pública
+ * (login, registro) no hay transacción abierta y el valor por defecto sirve.
+ *
+ * Contrapartida conocida al pasar el `tx`: si la transacción termina en error,
+ * el intento tampoco queda contado.
+ *
+ * `limites_intentos` es tabla de plataforma y está fuera de RLS, así que se
+ * puede escribir desde adentro del tenant sin que ninguna policy la filtre.
  */
 export async function registrarIntento(
   clave: string,
   politica: Politica,
+  conexion: TenantDb = db,
 ): Promise<void> {
   const ventana = sql`${politica.ventanaMinutos} * interval '1 minute'`;
 
-  const [fila] = await db
+  const [fila] = await conexion
     .insert(limitesIntentos)
     .values({ clave, intentos: 1 })
     .onConflictDoUpdate({

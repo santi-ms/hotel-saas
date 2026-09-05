@@ -4,8 +4,8 @@ import { config } from "dotenv";
 import { Pool } from "@neondatabase/serverless";
 
 /*
- * Aplica drizzle/0001_rls.sql. Equivale a:
- *     psql "$DATABASE_URL_UNPOOLED" -f drizzle/0001_rls.sql
+ * Aplica drizzle/siempre/aislamiento.sql. Equivale a:
+ *     psql "$DATABASE_URL_UNPOOLED" -f drizzle/siempre/aislamiento.sql
  * pero sin depender de tener psql instalado.
  *
  * Correr DESPUÉS de db:push:  npm run db:rls
@@ -28,7 +28,7 @@ if (url.includes("-pooler")) {
   );
 }
 
-const sql = readFileSync(resolve("drizzle/0001_rls.sql"), "utf8");
+const sql = readFileSync(resolve("drizzle/siempre/aislamiento.sql"), "utf8");
 const pool = new Pool({ connectionString: url });
 
 try {

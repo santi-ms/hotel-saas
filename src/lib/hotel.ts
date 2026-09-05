@@ -10,7 +10,7 @@ import { ErrorApi } from "./api";
  * cambia, tendría que cerrar sesión para que apliquen. Se leen de la base
  * cuando hacen falta — es un SELECT por clave primaria, cuesta nada.
  *
- * `hoteles` no está bajo RLS (ver drizzle/0001_rls.sql), por eso el WHERE por
+ * `hoteles` no está bajo RLS (ver drizzle/siempre/aislamiento.sql), por eso el WHERE por
  * id es obligatorio acá.
  */
 export async function configHotel(

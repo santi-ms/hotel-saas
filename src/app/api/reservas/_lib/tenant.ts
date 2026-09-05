@@ -16,7 +16,7 @@ import { ErrorApi } from "@/lib/api";
  * La consulta es de solo lectura, filtra por slug y devuelve UN id. No lee
  * ninguna tabla de dominio, así que no hay forma de sacar datos de otro hotel
  * por este camino. `hoteles` además está fuera de RLS a propósito
- * (drizzle/0001_rls.sql), o sea que ni siquiera podría resolverse desde
+ * (drizzle/siempre/aislamiento.sql), o sea que ni siquiera podría resolverse desde
  * adentro de una transacción con tenant ajeno.
  *
  * Este helper pertenece a src/lib/hotel.ts; queda en el dominio porque los

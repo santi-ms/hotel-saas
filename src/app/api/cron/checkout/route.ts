@@ -17,7 +17,7 @@ import { barrerHotel } from "../../checkout-automatico/_lib";
  *
  * El cron no tiene sesión, así que no hay hotelId con el cual abrir el tenant:
  * tiene que recorrer TODOS los hoteles. La lista sale con el handle sin filtrar
- * (`hoteles` está deliberadamente fuera de RLS, ver drizzle/0001_rls.sql) y el
+ * (`hoteles` está deliberadamente fuera de RLS, ver drizzle/siempre/aislamiento.sql) y el
  * barrido de cada hotel corre adentro de su propio withTenant() — obligatorio,
  * porque escribe y las policies bloquean cualquier UPDATE sin tenant fijado.
  * Es la única excepción legítima a la regla de no importar `db` en una ruta.

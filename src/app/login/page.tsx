@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, mensajeDeError, ErrorApiCliente } from "@/lib/cliente-api";
 
@@ -239,6 +240,14 @@ export default function PaginaLogin() {
                   {mostrarContraseña ? "visibility_off" : "visibility"}
                 </span>
               </button>
+            </div>
+            <div className="flex justify-end mt-2">
+              <Link
+                href="/recuperar"
+                className="text-xs font-semibold text-primary hover:underline"
+              >
+                Olvidé mi contraseña
+              </Link>
             </div>
           </div>
 

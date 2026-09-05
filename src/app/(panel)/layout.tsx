@@ -36,6 +36,9 @@ const TITULOS: Record<string, string> = {
   "/actividades": "Actividades",
   "/agregar-habitacion": "Habitaciones",
   "/analytics": "Analytics",
+  "/usuarios": "Usuarios",
+  "/chatbot": "Chatbot de WhatsApp",
+  "/configuracion": "Configuración del Hotel",
 };
 
 export default function LayoutPanel({ children }: { children: ReactNode }) {

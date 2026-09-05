@@ -50,7 +50,7 @@ export async function resolverHotelPorClave(
   const hash = hashearClave(clave);
 
   // `claves_api` está fuera de RLS a propósito: es la consulta que averigua el
-  // tenant, así que corre antes de poder fijarlo. Ver drizzle/0001_rls.sql.
+  // tenant, así que corre antes de poder fijarlo. Ver drizzle/siempre/aislamiento.sql.
   const filas = await db
     .select({ id: clavesApi.id, hotelId: clavesApi.hotelId, activo: hoteles.activo })
     .from(clavesApi)

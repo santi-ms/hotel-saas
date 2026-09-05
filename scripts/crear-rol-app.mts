@@ -11,7 +11,7 @@ import { Pool } from "@neondatabase/serverless";
  * `neon_superuser`, y ese rol tiene el atributo BYPASSRLS. Un rol con
  * BYPASSRLS ignora TODAS las policies de Row Level Security — incluso las que
  * tienen FORCE. O sea que conectándose con `neondb_owner`, todo el aislamiento
- * de drizzle/0001_rls.sql es decorativo: las policies existen, están activas,
+ * de drizzle/siempre/aislamiento.sql es decorativo: las policies existen, están activas,
  * y Postgres no las aplica nunca.
  *
  * Eso importa mucho acá porque las rutas NO llevan `where hotel_id = ...`: el

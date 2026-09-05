@@ -8,6 +8,13 @@
       "when": 1788464272829,
       "tag": "0000_esquema_completo",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1788566885410,
+      "tag": "0001_tokens_password",
+      "breakpoints": true
     }
   ]
 }

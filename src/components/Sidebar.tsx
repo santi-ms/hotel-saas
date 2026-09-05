@@ -26,6 +26,13 @@ type ItemNav = {
   /** Ligadura de Material Symbols Outlined. */
   icono: string;
   ruta: string;
+  /**
+   * Marca el bloque de administración de la cuenta. El primer item que lo trae
+   * dibuja una separación arriba: son pantallas de otra naturaleza que las de
+   * operación diaria, y mezclarlas en la misma lista corrida hace que el dueño
+   * las tenga que buscar leyendo.
+   */
+  grupo?: "cuenta";
 };
 
 const ITEMS_EMPLEADO: readonly ItemNav[] = [
@@ -37,6 +44,9 @@ const ITEMS_EMPLEADO: readonly ItemNav[] = [
   { etiqueta: "Stock", icono: "inventory_2", ruta: "/stock" },
   { etiqueta: "Gastos", icono: "payments", ruta: "/registrar-gasto" },
   { etiqueta: "Actividades", icono: "local_activity", ruta: "/actividades" },
+  // Cambiar la propia contraseña. Aplica a los dos roles, así que va en las dos
+  // listas: sin esta entrada a /mi-cuenta sólo se llega escribiendo la URL.
+  { etiqueta: "Mi cuenta", icono: "account_circle", ruta: "/mi-cuenta", grupo: "cuenta" },
 ];
 
 /*
@@ -57,6 +67,12 @@ const ITEMS_DUEÑO: readonly ItemNav[] = [
   { etiqueta: "Actividades", icono: "local_activity", ruta: "/actividades" },
   { etiqueta: "Habitaciones", icono: "bed", ruta: "/agregar-habitacion" },
   { etiqueta: "Clientes", icono: "people", ruta: "/registrar-cliente" },
+  // Administración de la cuenta, al final y después de una separación: son las
+  // pantallas que el dueño toca una vez al empezar y casi nunca más.
+  { etiqueta: "Usuarios", icono: "badge", ruta: "/usuarios", grupo: "cuenta" },
+  { etiqueta: "Chatbot", icono: "smart_toy", ruta: "/chatbot", grupo: "cuenta" },
+  { etiqueta: "Configuración", icono: "settings", ruta: "/configuracion", grupo: "cuenta" },
+  { etiqueta: "Mi cuenta", icono: "account_circle", ruta: "/mi-cuenta", grupo: "cuenta" },
 ];
 
 const CLASES_ITEM =
@@ -156,16 +172,21 @@ export default function Sidebar({
                   <div className="h-3 w-24 rounded bg-slate-800 animate-pulse" />
                 </div>
               ))
-            : items.map((item) => {
+            : items.map((item, i) => {
                 // Igualdad exacta, igual que el original: no hay subrutas.
                 const activo = pathname === item.ruta;
+                const abreGrupo =
+                  item.grupo === "cuenta" && items[i - 1]?.grupo !== "cuenta";
                 return (
                   <Link
                     key={item.ruta}
                     href={item.ruta}
                     onClick={alCerrar}
                     aria-current={activo ? "page" : undefined}
-                    className={`${CLASES_ITEM} ${activo ? CLASES_ACTIVO : CLASES_INACTIVO}`}
+                    className={
+                      `${CLASES_ITEM} ${activo ? CLASES_ACTIVO : CLASES_INACTIVO}` +
+                      (abreGrupo ? " mt-3 border-t border-slate-800/50 pt-4" : "")
+                    }
                   >
                     <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                       {item.icono}
