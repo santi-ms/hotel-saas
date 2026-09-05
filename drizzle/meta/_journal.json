@@ -15,6 +15,13 @@
       "when": 1788566885410,
       "tag": "0001_tokens_password",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1788569284205,
+      "tag": "0002_suscripciones",
+      "breakpoints": true
     }
   ]
 }

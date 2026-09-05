@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
+import AvisoSuscripcion from "@/components/AvisoSuscripcion";
 import { ContextoPanel, ID_ACCIONES_TOPBAR } from "@/components/CabeceraPanel";
 import { useSesion } from "@/hooks/useSesion";
 
@@ -39,6 +40,7 @@ const TITULOS: Record<string, string> = {
   "/usuarios": "Usuarios",
   "/chatbot": "Chatbot de WhatsApp",
   "/configuracion": "Configuración del Hotel",
+  "/suscripcion": "Suscripción",
 };
 
 export default function LayoutPanel({ children }: { children: ReactNode }) {
@@ -147,6 +149,17 @@ export default function LayoutPanel({ children }: { children: ReactNode }) {
             {/* Hueco donde <AccionesTopbar> deposita los controles de la página */}
             <div id={ID_ACCIONES_TOPBAR} className="flex items-center gap-2 md:gap-3" />
           </header>
+
+          {/*
+           * Va acá, entre la barra de arriba y el contenido, y en el layout y
+           * no en cada pantalla por dos motivos: es el único lugar que está
+           * montado siempre —así el aviso de solo lectura aparece en las 15
+           * pantallas sin tener que acordarse— y es el puente por el que el
+           * 402 de cliente-api llega a un toast, que no puede vivir en un
+           * módulo sin componente. Sin esto el hotel suspendido no ve NINGUNA
+           * explicación en pantalla de por qué no puede guardar.
+           */}
+          <AvisoSuscripcion />
 
           <main className="flex-1 p-4 md:p-8">{children}</main>
 

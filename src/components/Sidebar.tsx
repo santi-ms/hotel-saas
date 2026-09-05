@@ -72,6 +72,7 @@ const ITEMS_DUEÑO: readonly ItemNav[] = [
   { etiqueta: "Usuarios", icono: "badge", ruta: "/usuarios", grupo: "cuenta" },
   { etiqueta: "Chatbot", icono: "smart_toy", ruta: "/chatbot", grupo: "cuenta" },
   { etiqueta: "Configuración", icono: "settings", ruta: "/configuracion", grupo: "cuenta" },
+  { etiqueta: "Suscripción", icono: "credit_card", ruta: "/suscripcion", grupo: "cuenta" },
   { etiqueta: "Mi cuenta", icono: "account_circle", ruta: "/mi-cuenta", grupo: "cuenta" },
 ];
 
