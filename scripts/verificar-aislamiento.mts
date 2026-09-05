@@ -9,7 +9,7 @@ import { Pool } from "@neondatabase/serverless";
  * romper sin tocar una línea de TypeScript. Este script las verifica de una.
  *
  *   1. El rol de DATABASE_URL no tiene BYPASSRLS.
- *   2. Las 10 tablas de dominio tienen RLS activo Y forzado.
+ *   2. Las 11 tablas de dominio tienen RLS activo Y forzado.
  *   3. Cada una tiene su policy de aislamiento.
  *   4. Existe la restricción que impide sobrevender una habitación.
  *
@@ -42,6 +42,9 @@ const TABLAS_DOMINIO = [
   "stock",
   "movimientos_stock",
   "chat_sessions",
+  // Guarda el nombre del huésped y los montos anteriores de cada reserva. Que
+  // sea "solo auditoría" no la hace menos sensible.
+  "auditoria_reservas",
 ];
 
 const pool = new Pool({ connectionString: url });

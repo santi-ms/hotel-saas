@@ -1,0 +1,164 @@
+name: Respaldo de la base
+
+# ¿POR QUÉ ACÁ Y NO EN vercel.json?
+#
+# Tres razones, la última es la que decide:
+#
+#   1. El plan Hobby de Vercel permite 2 crons por cuenta y vercel.json ya
+#      declara 3 (purgar-intentos, checkout, suscripciones). Un cuarto no es
+#      "uno más": empeora un problema que ya existe, y el que Vercel ignora no
+#      te avisa cuál es.
+#   2. Una función serverless no tiene disco donde dejar el archivo. Para que
+#      el respaldo sobreviva habría que subirlo a un bucket, lo que significa
+#      credenciales de ese bucket en Vercel y otro pedazo de código que
+#      mantener.
+#   3. Y la de fondo: EL RESPALDO NO PUEDE DEPENDER DE LA MISMA PLATAFORMA QUE
+#      ALOJA LA APP. Si el día malo es "se perdió el acceso a la cuenta de
+#      Vercel", un respaldo que corre en Vercel se pierde con ella.
+#
+# GitHub Actions no tiene límite de crons, es gratis en este volumen, ya tiene
+# el repositorio, y guarda secretos y artefactos. Ver docs/RESPALDOS.md.
+
+on:
+  schedule:
+    # 06:00 UTC = 03:00 en Argentina: ya pasó todo el movimiento del día y
+    # todavía no arrancó el siguiente. GitHub puede demorar una corrida
+    # programada bastantes minutos cuando hay cola; para un respaldo diario da
+    # exactamente lo mismo.
+    - cron: "0 6 * * *"
+
+  # Para correrlo a mano desde la pestaña Actions — antes de una migración
+  # grande, por ejemplo.
+  workflow_dispatch:
+
+# ⚠️ GITHUB APAGA SOLO LOS CRONS DE UN REPOSITORIO SIN ACTIVIDAD POR 60 DÍAS.
+#    Manda un correo cuando lo hace, y se vuelve a habilitar con un botón en la
+#    pestaña Actions. Es el modo de falla más probable de este archivo: no que
+#    falle, sino que deje de correr en silencio. Está anotado en
+#    docs/RESPALDOS.md, en "Cómo se entera uno de que el respaldo dejó de
+#    correr".
+
+# El job solo lee el repositorio y sube un artefacto (que no pasa por el
+# GITHUB_TOKEN). Tiene adentro la credencial más poderosa del sistema, así que
+# no hay motivo para que además pueda escribir en el repositorio.
+permissions:
+  contents: read
+
+jobs:
+  respaldar:
+    runs-on: ubuntu-latest
+
+    # El script apaga statement_timeout e idle_in_transaction_session_timeout
+    # a propósito (un volcado largo no se corta a la mitad), así que del lado
+    # de la base no hay ningún tope. Sin esto, una conexión colgada corre hasta
+    # el límite de GitHub —6 horas— y se lleva 360 de los 2.000 minutos del mes
+    # en una sola corrida. Un volcado de esta base tarda segundos.
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # El script corre con el rol DUEÑO. Es al revés que la app, y es a
+      # propósito: las 11 tablas de dominio tienen RLS con FORCE, así que
+      # `app_runtime` las ve VACÍAS. El script lo verifica y se planta antes de
+      # escribir nada, pero mejor ni llegar ahí.
+      - name: Volcar la base
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DATABASE_URL_UNPOOLED:-}" ]; then
+            echo "::error::Falta el secreto DATABASE_URL_UNPOOLED (Settings → Secrets → Actions)."
+            echo "Es la connection string del rol dueño de Neon (neondb_owner), endpoint directo."
+            exit 1
+          fi
+          npm run db:respaldar
+
+      # Un respaldo que "salió bien" y adentro no tiene ni una fila es peor que
+      # ninguno: ocupa el lugar del bueno. El script avisa por pantalla cuando
+      # el total da cero, pero termina con código 0 — acá eso tiene que ser un
+      # job en rojo.
+      - name: Comprobar que trajo datos
+        run: |
+          set -euo pipefail
+          # Sin pipes ni `ls`: un glob que no matchea deja el literal, y eso se
+          # detecta con -f en vez de reventar con un mensaje raro.
+          archivo=""
+          for f in respaldos/*.sql; do
+            if [ -f "$f" ]; then archivo="$f"; break; fi
+          done
+          if [ -z "${archivo}" ]; then
+            echo "::error::No quedó ningún .sql en respaldos/. El volcado no llegó a escribir el archivo."
+            exit 1
+          fi
+          echo "Archivo: ${archivo} ($(wc -c < "${archivo}") bytes)"
+          if ! grep -q "^insert into public\." "${archivo}"; then
+            echo "::error::El respaldo no tiene ni un INSERT. Ver docs/RESPALDOS.md, sección \"El respaldo salió vacío\"."
+            exit 1
+          fi
+          echo "INSERT encontrados: $(grep -c '^insert into public\.' "${archivo}")"
+
+      # Adentro hay nombres, DNI, teléfonos y correos de huéspedes, hashes de
+      # contraseñas y los datos bancarios de cobro de cada hotel. Un artefacto
+      # de GitHub lo puede bajar cualquiera con acceso de lectura al
+      # repositorio. Se cifra ANTES de subirlo y el .sql en claro no sale del
+      # runner.
+      #
+      # La passphrase va por stdin y no en la línea de comandos: los argumentos
+      # de un proceso son visibles para los demás procesos del runner.
+      - name: Cifrar
+        env:
+          RESPALDO_PASSPHRASE: ${{ secrets.RESPALDO_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RESPALDO_PASSPHRASE:-}" ]; then
+            echo "::error::Falta el secreto RESPALDO_PASSPHRASE. Generala con: openssl rand -base64 32"
+            echo "Guardala en un gestor de contraseñas: sin ella los respaldos no se pueden abrir."
+            exit 1
+          fi
+          for f in respaldos/*.sql; do
+            antes="$(sha256sum "${f}" | cut -d' ' -f1)"
+
+            printf '%s' "${RESPALDO_PASSPHRASE}" | gpg --batch --yes \
+              --pinentry-mode loopback --passphrase-fd 0 \
+              --symmetric --cipher-algo AES256 \
+              --output "${f}.gpg" "${f}"
+            rm -f "${f}"
+
+            # Un respaldo cifrado que no se abre es un archivo, no un respaldo,
+            # y eso se descubriría el día que se lo necesita. Descifrar acá
+            # cuesta segundos y comprueba las dos cosas que importan: que el
+            # .gpg está bien formado y que adentro está EXACTAMENTE lo que se
+            # volcó. El texto en claro no toca el disco: va por el pipe.
+            despues="$(printf '%s' "${RESPALDO_PASSPHRASE}" | gpg --batch --quiet \
+              --pinentry-mode loopback --passphrase-fd 0 \
+              --decrypt "${f}.gpg" | sha256sum | cut -d' ' -f1)"
+
+            if [ "${antes}" != "${despues}" ]; then
+              echo "::error::${f}.gpg no se descifra al mismo contenido que se volcó. El respaldo de hoy NO sirve."
+              exit 1
+            fi
+            echo "Cifrado y verificado: ${f}.gpg (sha256 ${antes})"
+          done
+          ls -lh respaldos/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          # El run_id lo hace único: subir dos veces el mismo nombre falla.
+          name: respaldo-${{ github.run_id }}
+          path: respaldos/*.sql.gpg
+          # 90 días es el máximo en un repositorio PÚBLICO; en uno privado
+          # GitHub admite hasta 400 (si el tope de la organización lo permite).
+          # No se sube porque más retención es más almacenamiento contra los
+          # 500 MB del plan Free, y porque de todas formas el artefacto NO es
+          # un archivo histórico: se borra. La copia de largo plazo se baja a
+          # mano una vez por mes. Ver docs/RESPALDOS.md.
+          retention-days: 90
+          if-no-files-found: error

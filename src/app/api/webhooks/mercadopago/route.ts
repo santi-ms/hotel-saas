@@ -12,6 +12,8 @@ import {
   verificarFirmaWebhook,
 } from "@/lib/mercadopago";
 import { DIAS_GRACIA, olvidarAcceso } from "@/lib/suscripcion";
+import { avisarCobroFallido } from "@/lib/aviso-cobro";
+import { reportarError } from "@/lib/observar";
 
 /*
  * Webhook de Mercado Pago. Es lo único que mueve el estado de una suscripción
@@ -163,7 +165,14 @@ export const POST = rutaPublica(async (req) => {
   }
 
   try {
-    return await procesar(eventoRowId, tipo, dataId);
+    /*
+     * APP_URL primero: en una invocación de webhook el host del request es el
+     * del deployment de Vercel, no el dominio público, y ese enlace en un
+     * correo no le sirve a nadie.
+     */
+    const origen = process.env.APP_URL?.trim() || req.nextUrl.origin;
+
+    return await procesar(eventoRowId, tipo, dataId, origen);
   } catch (error) {
     /*
      * Se marca el evento como fallido ANTES de propagar. La marca es lo que
@@ -321,6 +330,8 @@ async function procesar(
   eventoRowId: string,
   tipo: string,
   dataId: string | null,
+  /** Origen público, para el enlace al panel en el correo de cobro rebotado. */
+  origen: string,
 ): Promise<{ ok: true; procesado: boolean; resultado: string }> {
   const resuelto = dataId ? await resolver(tipo, dataId) : null;
 
@@ -364,6 +375,36 @@ async function procesar(
     // Sin esto el hotel espera hasta un minuto para recuperar la escritura,
     // justo después de pagar — que es el peor momento para hacerlo esperar.
     olvidarAcceso(s.hotelId);
+
+    /*
+     * El aviso de cobro rebotado.
+     *
+     * Sin esto el hotel se gasta los siete días de gracia sin recibir un solo
+     * mensaje y se entera cuando el sistema ya pasó a modo consulta: es el
+     * reclamo "a mí nunca me avisaron", y tiene razón.
+     *
+     * Se lee la fecha de gracia recién escrita en vez de recalcularla, para
+     * que el correo diga exactamente la misma fecha que decide el bloqueo.
+     * Va sin `await` a propósito: un problema del proveedor de correo no puede
+     * hacer que le respondamos algo que no sea 200 a Mercado Pago, porque eso
+     * dispararía un reintento del webhook.
+     */
+    if (resuelto.efecto === "fallo") {
+      const [actualizada] = await db
+        .select({ graciaHasta: suscripciones.graciaHasta })
+        .from(suscripciones)
+        .where(eq(suscripciones.hotelId, s.hotelId))
+        .limit(1);
+
+      if (actualizada?.graciaHasta) {
+        void avisarCobroFallido({
+          hotelId: s.hotelId,
+          suscripcionId: s.id,
+          graciaHasta: actualizada.graciaHasta,
+          origen,
+        }).catch((e) => reportarError(e, { ruta: "webhook:aviso-cobro" }));
+      }
+    }
   }
 
   await cerrarEvento(

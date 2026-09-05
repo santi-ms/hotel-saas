@@ -83,6 +83,20 @@ export const origenClienteEnum = pgEnum("origen_cliente", [
   "whatsapp",
 ]);
 
+/*
+ * Qué se le hizo a una reserva. Sirve para contestar "perdí una reserva", que
+ * es el llamado número uno de un hotel chico y que hoy no tiene respuesta:
+ * la cancelación no deja quién ni cuándo, y la edición pisa fechas, precio y
+ * estado sin dejar rastro.
+ */
+export const accionReservaEnum = pgEnum("accion_reserva", [
+  "creada",
+  "editada",
+  "cancelada",
+  "checkout",
+  "pago",
+]);
+
 /* ─────────── TENANT ─────────── */
 
 export const hoteles = pgTable(
@@ -558,6 +572,49 @@ export const chatSessions = pgTable(
   ],
 );
 
+/* ─────────── AUDITORÍA DE RESERVAS ─────────── */
+
+/*
+ * Quién tocó cada reserva y qué cambió.
+ *
+ * Es tabla de dominio: lleva hotelId y va bajo RLS como el resto.
+ *
+ * Se audita SOLO reservas y no todo el sistema, a propósito. Auditar todo suena
+ * más completo y en la práctica es peor: multiplica la escritura de cada
+ * request y llena la base de filas que nadie mira. Las reservas son donde está
+ * la plata, donde entran los datos del huésped y de donde salen los reclamos.
+ * Pedidos y stock ya guardan usuarioId, que alcanza para lo suyo.
+ *
+ * `cambios` es JSON serializado con los campos que cambiaron y su valor
+ * anterior. Se guarda el ANTES y no el después: el después está en la fila de
+ * la reserva, y duplicarlo solo hace la tabla más pesada.
+ */
+export const auditoriaReservas = pgTable(
+  "auditoria_reservas",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    hotelId: uuid("hotel_id")
+      .notNull()
+      .references(() => hoteles.id, { onDelete: "cascade" }),
+    // Sin FK a reservas: si algún día una reserva se borra de verdad, el
+    // registro de quién la borró es justo lo que no se puede ir con ella.
+    reservaId: uuid("reserva_id").notNull(),
+    accion: accionReservaEnum("accion").notNull(),
+    // Nullable: el chatbot y la reserva web crean sin usuario del panel.
+    usuarioId: uuid("usuario_id").references(() => usuarios.id),
+    // "panel" | "web" | "whatsapp" | "cron". Para el caso en que usuarioId es
+    // null y hay que saber igual de dónde vino.
+    origen: text("origen").notNull().default("panel"),
+    cambios: text("cambios"),
+    fecha: timestamp("fecha", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("auditoria_reservas_hotel_idx").on(t.hotelId),
+    // La consulta real es "qué pasó con ESTA reserva", en orden.
+    index("auditoria_reservas_reserva_idx").on(t.reservaId, t.fecha),
+  ],
+);
+
 /* ─────────── SUSCRIPCIÓN ─────────── */
 
 /*
@@ -690,6 +747,49 @@ export const tokensPassword = pgTable(
   ],
 );
 
+/* ─────────── CORRIDAS DE LOS CRONS ─────────── */
+
+export const corridasCron = pgTable(
+  "corridas_cron",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+
+    // "checkout" | "suscripciones" | "purgar-intentos". Es text y no un enum
+    // para que agregar un cron cuarto no necesite una migración de tipo; la
+    // lista cerrada de verdad vive en TAREAS, en src/lib/registro-cron.ts.
+    tarea: text("tarea").notNull(),
+
+    iniciadoEn: timestamp("iniciado_en", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+
+    /*
+     * Se llena cuando la corrida termina, bien o mal.
+     *
+     * NULL con `ok` también en NULL es información, no un hueco: significa que
+     * la corrida arrancó y nunca cerró. Es la firma exacta de una función que
+     * Vercel mató por exceder maxDuration, o de un proceso que se murió en el
+     * medio. Es el único caso que ningún catch puede registrar por sí mismo,
+     * así que la fila abierta es la evidencia.
+     */
+    terminadoEn: timestamp("terminado_en", { withTimezone: true }),
+    ok: boolean("ok"),
+
+    // El informe completo del cron, serializado en JSON. Es `text` y no `jsonb`
+    // porque nunca se consulta por adentro: se lee entero, por una persona,
+    // cuando algo pasó. jsonb solo agregaría un casteo en cada escritura.
+    resumen: text("resumen"),
+
+    // Mensaje y stack recortado de lo que tumbó la corrida. Solo cuando ok=false.
+    error: text("error"),
+  },
+  (t) => [
+    // La única consulta que se hace: las últimas N de una tarea. El orden
+    // descendente lo resuelve Postgres recorriendo el índice al revés.
+    index("corridas_cron_tarea_idx").on(t.tarea, t.iniciadoEn),
+  ],
+);
+
 /* ─────────── RATE LIMITING ─────────── */
 
 // Tabla de plataforma, sin hotel_id y fuera de RLS: se consulta ANTES de saber
@@ -720,4 +820,6 @@ export type MovimientoStock = typeof movimientosStock.$inferSelect;
 export type ChatSession = typeof chatSessions.$inferSelect;
 export type TokenPassword = typeof tokensPassword.$inferSelect;
 export type Suscripcion = typeof suscripciones.$inferSelect;
+export type AuditoriaReserva = typeof auditoriaReservas.$inferSelect;
+export type CorridaCron = typeof corridasCron.$inferSelect;
 export type EventoPago = typeof eventosPago.$inferSelect;

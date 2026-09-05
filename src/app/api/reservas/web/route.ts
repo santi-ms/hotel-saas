@@ -3,6 +3,7 @@ import { z } from "zod";
 import { withTenant, type TenantDb } from "@/db";
 import { clientes, habitaciones, reservas } from "@/db/schema";
 import { rutaPublica, ErrorApi } from "@/lib/api";
+import { registrarCambioReserva } from "@/lib/auditoria";
 import { buscarDisponibilidad } from "@/lib/disponibilidad";
 import { nochesEntre } from "@/lib/fechas";
 import { configHotel } from "@/lib/hotel";
@@ -182,6 +183,17 @@ export const POST = rutaPublica(async (req) => {
         codigoConfirmacion: codigo,
       })
       .returning({ id: reservas.id });
+
+    // usuarioId null y origen "web": del otro lado no hay nadie del hotel, hay
+    // un navegador. Sin el origen, esta reserva y la del bot serían las dos
+    // "sin usuario" y no habría cómo distinguirlas.
+    await registrarCambioReserva(tx, {
+      hotelId,
+      reservaId: creada.id,
+      accion: "creada",
+      usuarioId: null,
+      origen: "web",
+    });
 
     return {
       success: true,

@@ -3,6 +3,7 @@ import { ZodError } from "zod";
 import { ErrorAuth, requerirSesion, requerirDueño, type Sesion } from "./auth";
 import { resolverHotelPorClave } from "./claves-api";
 import { accesoDelHotel, type Acceso } from "./suscripcion";
+import { reportarError, type ContextoError } from "./observar";
 import { withTenant, type TenantDb } from "@/db";
 
 /*
@@ -49,10 +50,15 @@ export function rutaProtegida<P = Record<string, string>>(
     req: NextRequest,
     ctx: { params: Promise<P> } = { params: Promise.resolve({} as P) },
   ): Promise<NextResponse> => {
+    // Fuera del try para que el catch pueda etiquetar el error con el hotel
+    // aunque el fallo ocurra después de resolver la sesión.
+    let sesionParaLog: Sesion | null = null;
+
     try {
       const sesion = opciones.soloDueño
         ? await requerirDueño()
         : await requerirSesion();
+      sesionParaLog = sesion;
 
       const params = await ctx.params;
 
@@ -80,7 +86,11 @@ export function rutaProtegida<P = Record<string, string>>(
       if (resultado instanceof NextResponse) return resultado;
       return NextResponse.json(resultado ?? { ok: true });
     } catch (error) {
-      return manejarError(error);
+      return manejarError(error, {
+        ruta: new URL(req.url).pathname,
+        metodo: req.method,
+        hotelId: sesionParaLog?.hotelId,
+      });
     }
   };
 }
@@ -95,7 +105,10 @@ export function rutaPublica(
       if (resultado instanceof NextResponse) return resultado;
       return NextResponse.json(resultado ?? { ok: true });
     } catch (error) {
-      return manejarError(error);
+      return manejarError(error, {
+        ruta: new URL(req.url).pathname,
+        metodo: req.method,
+      });
     }
   };
 }
@@ -119,6 +132,8 @@ export type ContextoBot = {
  */
 export function rutaBot(handler: (ctx: ContextoBot) => Promise<unknown>) {
   return async (req: NextRequest): Promise<NextResponse> => {
+    let hotelParaLog: string | null = null;
+
     try {
       const cabecera = req.headers.get("authorization");
       const clave =
@@ -127,6 +142,7 @@ export function rutaBot(handler: (ctx: ContextoBot) => Promise<unknown>) {
 
       const hotelId = await resolverHotelPorClave(clave);
       if (!hotelId) throw new ErrorApi("Clave de API inválida", 401);
+      hotelParaLog = hotelId;
 
       const resultado = await withTenant(hotelId, (tx) =>
         Promise.resolve(handler({ req, hotelId, tx })),
@@ -135,7 +151,11 @@ export function rutaBot(handler: (ctx: ContextoBot) => Promise<unknown>) {
       if (resultado instanceof NextResponse) return resultado;
       return NextResponse.json(resultado ?? { ok: true });
     } catch (error) {
-      return manejarError(error);
+      return manejarError(error, {
+        ruta: new URL(req.url).pathname,
+        metodo: req.method,
+        hotelId: hotelParaLog ?? undefined,
+      });
     }
   };
 }
@@ -150,7 +170,10 @@ export class ErrorApi extends Error {
   }
 }
 
-function manejarError(error: unknown): NextResponse {
+function manejarError(
+  error: unknown,
+  contexto: ContextoError = {},
+): NextResponse {
   if (error instanceof ErrorAuth || error instanceof ErrorApi) {
     return NextResponse.json({ error: error.message }, { status: error.status });
   }
@@ -171,9 +194,18 @@ function manejarError(error: unknown): NextResponse {
   const bd = traducirErrorPostgres(error);
   if (bd) return NextResponse.json({ error: bd.mensaje }, { status: bd.status });
 
-  // Un error no previsto no se le muestra al cliente: el mensaje puede filtrar
-  // estructura de la base o de la infraestructura. Al log sí va completo.
-  console.error("Error no manejado en ruta API:", error);
+  /*
+   * Acá abajo está lo que nadie previó, que es justo lo que hay que mirar.
+   *
+   * Al cliente se le devuelve un mensaje genérico a propósito: el texto real
+   * puede filtrar estructura de la base o de la infraestructura. El detalle
+   * completo se va a Sentry, con la ruta y el hotel como etiquetas para poder
+   * contestar la primera pregunta de cualquier reporte: ¿le pasa a todos o
+   * solo a uno?
+   *
+   * `void` porque reportar no puede hacer esperar al request ni fallar con él.
+   */
+  void reportarError(error, contexto);
   return NextResponse.json({ error: "Error interno" }, { status: 500 });
 }
 

@@ -5,6 +5,7 @@ import { rutaPublica } from "@/lib/api";
 import { enviarCorreo, escaparHtml } from "@/lib/correo";
 import { verificarCron } from "@/lib/cron";
 import { partesEn } from "@/lib/fechas";
+import { conRegistro } from "@/lib/registro-cron";
 import {
   DIAS_GRACIA,
   olvidarAcceso,
@@ -43,6 +44,14 @@ import {
  * solo lectura por un error nuestro. Con el estado esperado y la fecha en el
  * WHERE, el UPDATE no encuentra fila y no cambia nada: gana el webhook, que es
  * la información más nueva.
+ *
+ * QUÉ PASA SI ESTE CRON NO CORRE
+ *
+ * No pasa nada, y esa es exactamente la falla más cara que tiene el sistema:
+ * ninguna prueba vence, ninguna gracia termina, nadie deja de escribir, nadie
+ * paga. No hay error que buscar porque no hubo ejecución. Por eso `conRegistro`
+ * deja una fila por corrida y /api/cron/estado avisa cuando pasaron más de 26
+ * horas sin ninguna.
  */
 
 // El barrido de muchos hoteles, con envíos de correo en el medio, no entra en
@@ -89,88 +98,95 @@ type DetalleHotel = {
 };
 
 export const GET = rutaPublica(async (req) => {
+  // Antes de abrir la corrida: una llamada sin el secreto no tiene que dejar
+  // fila en `corridas_cron`, o /api/cron/estado mostraría esta tarea como
+  // recién ejecutada cuando Vercel hace días que no la dispara.
   verificarCron(req);
 
-  const activos = await db
-    .select({
-      id: hoteles.id,
-      slug: hoteles.slug,
-      nombre: hoteles.nombre,
-      zonaHoraria: hoteles.zonaHoraria,
-    })
-    .from(hoteles)
-    .where(eq(hoteles.activo, true));
+  return conRegistro("suscripciones", async () => {
+    const activos = await db
+      .select({
+        id: hoteles.id,
+        slug: hoteles.slug,
+        nombre: hoteles.nombre,
+        zonaHoraria: hoteles.zonaHoraria,
+      })
+      .from(hoteles)
+      .where(eq(hoteles.activo, true));
 
-  // Un solo instante para toda la corrida: si tardara y se recalculara "hoy" en
-  // el medio, dos hoteles con el mismo vencimiento podrían caer de distinto
-  // lado de la línea.
-  const ahora = new Date();
+    // Un solo instante para toda la corrida: si tardara y se recalculara "hoy"
+    // en el medio, dos hoteles con el mismo vencimiento podrían caer de
+    // distinto lado de la línea.
+    const ahora = new Date();
 
-  const panel = enlaceAlPanel(req.nextUrl.origin);
+    const panel = enlaceAlPanel(req.nextUrl.origin);
 
-  const detalle: DetalleHotel[] = [];
-  let cambiadas = 0;
-  let avisosEnviados = 0;
-  let avisosSinEntregar = 0;
-  let fallados = 0;
+    const detalle: DetalleHotel[] = [];
+    let cambiadas = 0;
+    let avisosEnviados = 0;
+    let avisosSinEntregar = 0;
+    let fallados = 0;
 
-  for (const hotel of activos) {
-    try {
-      const novedad = await revisarHotel(hotel, ahora, panel);
+    for (const hotel of activos) {
+      try {
+        const novedad = await revisarHotel(hotel, ahora, panel);
 
-      // Solo se listan los hoteles donde pasó algo. En un día normal no pasa
-      // nada en ninguno, y una línea por hotel enterraría lo que importa.
-      if (
-        !novedad.estadoNuevo &&
-        novedad.avisos.length === 0 &&
-        novedad.sinEntregar.length === 0
-      ) {
-        continue;
+        // Solo se listan los hoteles donde pasó algo. En un día normal no pasa
+        // nada en ninguno, y una línea por hotel enterraría lo que importa.
+        if (
+          !novedad.estadoNuevo &&
+          novedad.avisos.length === 0 &&
+          novedad.sinEntregar.length === 0
+        ) {
+          continue;
+        }
+
+        if (novedad.estadoNuevo) cambiadas++;
+        avisosEnviados += novedad.avisos.length;
+        avisosSinEntregar += novedad.sinEntregar.length;
+
+        detalle.push({
+          hotel_id: hotel.id,
+          slug: hotel.slug,
+          estado_anterior: novedad.estadoAnterior ?? undefined,
+          estado_nuevo: novedad.estadoNuevo ?? undefined,
+          avisos: novedad.avisos.length ? novedad.avisos : undefined,
+          avisos_sin_entregar: novedad.sinEntregar.length
+            ? novedad.sinEntregar
+            : undefined,
+        });
+      } catch (error) {
+        fallados++;
+        console.error(
+          `El cron de suscripciones falló en el hotel ${hotel.slug}:`,
+          error,
+        );
+        detalle.push({
+          hotel_id: hotel.id,
+          slug: hotel.slug,
+          error: "La revisión de este hotel falló; el resto siguió",
+        });
       }
-
-      if (novedad.estadoNuevo) cambiadas++;
-      avisosEnviados += novedad.avisos.length;
-      avisosSinEntregar += novedad.sinEntregar.length;
-
-      detalle.push({
-        hotel_id: hotel.id,
-        slug: hotel.slug,
-        estado_anterior: novedad.estadoAnterior ?? undefined,
-        estado_nuevo: novedad.estadoNuevo ?? undefined,
-        avisos: novedad.avisos.length ? novedad.avisos : undefined,
-        avisos_sin_entregar: novedad.sinEntregar.length
-          ? novedad.sinEntregar
-          : undefined,
-      });
-    } catch (error) {
-      fallados++;
-      console.error(
-        `El cron de suscripciones falló en el hotel ${hotel.slug}:`,
-        error,
-      );
-      detalle.push({
-        hotel_id: hotel.id,
-        slug: hotel.slug,
-        error: "La revisión de este hotel falló; el resto siguió",
-      });
     }
-  }
 
-  return {
-    ok: true,
-    ejecutado_en: ahora.toISOString(),
-    hoteles: activos.length,
-    hoteles_con_error: fallados,
-    suscripciones_cambiadas: cambiadas,
-    avisos_enviados: avisosEnviados,
-    // Avisos que quedaron reservados pero que el proveedor de correo no
-    // aceptó. No se reintentan (la reserva ya está hecha), así que un número
-    // distinto de cero significa que hay dueños a los que les cambiamos el
-    // estado sin decírselo. Va en la respuesta y no sólo en el log para que se
-    // vea en el mismo lugar donde se mira si el cron corrió.
-    avisos_sin_entregar: avisosSinEntregar,
-    detalle,
-  };
+    // `hoteles_con_error` y `avisos_sin_entregar` son los dos campos que lee
+    // contarFallas() de registro-cron.ts para decidir si sale el correo a
+    // ADMIN_EMAIL. Si se les cambia el nombre, cambiarlos también allá.
+    return {
+      ok: true,
+      ejecutado_en: ahora.toISOString(),
+      hoteles: activos.length,
+      hoteles_con_error: fallados,
+      suscripciones_cambiadas: cambiadas,
+      avisos_enviados: avisosEnviados,
+      // Avisos que quedaron reservados pero que el proveedor de correo no
+      // aceptó. No se reintentan (la reserva ya está hecha), así que un número
+      // distinto de cero significa que hay dueños a los que les cambiamos el
+      // estado sin decírselo.
+      avisos_sin_entregar: avisosSinEntregar,
+      detalle,
+    };
+  });
 });
 
 /**

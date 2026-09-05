@@ -61,9 +61,12 @@ try {
     );
   }
 
-  if (protegidas.length < 10) {
+  // El piso sube cuando se agrega una tabla de dominio a la lista de
+  // drizzle/siempre/aislamiento.sql. Si no sube, el día que una tabla nueva no
+  // reciba policy este script lo festeja igual.
+  if (protegidas.length < 11) {
     console.error(
-      `\n❌ Se esperaban 10 tablas de dominio protegidas y hay ${protegidas.length}.` +
+      `\n❌ Se esperaban 11 tablas de dominio protegidas y hay ${protegidas.length}.` +
         `\n   ¿Corriste 'npm run db:push' antes?\n`,
     );
     process.exit(1);

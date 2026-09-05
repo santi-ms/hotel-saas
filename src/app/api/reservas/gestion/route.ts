@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { TenantDb } from "@/db";
 import { clientes, reservas } from "@/db/schema";
 import { rutaProtegida } from "@/lib/api";
+import { registrarCambioReserva } from "@/lib/auditoria";
 import { configHotel } from "@/lib/hotel";
 import {
   cantidad,
@@ -110,6 +111,14 @@ export const POST = rutaProtegida(async ({ req, sesion, tx }) => {
       cantidadPersonas: datos.cantidad_personas,
     })
     .returning({ id: reservas.id });
+
+  await registrarCambioReserva(tx, {
+    hotelId: sesion.hotelId,
+    reservaId: creada.id,
+    accion: "creada",
+    usuarioId: sesion.usuarioId,
+    origen: "panel",
+  });
 
   const mascotaMsg = datos.mascota ? " (con mascota)" : "";
 

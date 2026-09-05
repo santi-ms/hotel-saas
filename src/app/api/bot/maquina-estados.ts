@@ -9,6 +9,7 @@ import {
   type Hotel,
 } from "@/db/schema";
 import { ErrorApi } from "@/lib/api";
+import { registrarCambioReserva } from "@/lib/auditoria";
 import {
   habitacionEstaLibre,
   type HabitacionDisponible,
@@ -808,6 +809,23 @@ export async function crearReservaDelBot(
       cantidadPersonas: datos.personas,
     })
     .returning({ id: reservas.id });
+
+  /*
+   * La auditoría va acá adentro y no en las rutas a propósito: por esta función
+   * pasan los DOS caminos del bot (POST /api/bot/reservas y el flujo
+   * conversacional de POST /api/bot/mensaje). Enganchada en cada ruta, el día
+   * que aparezca un tercer camino nadie se va a acordar.
+   *
+   * Sin usuario: del otro lado hay un huésped por WhatsApp, no alguien del
+   * hotel. Lo que identifica el canal es el origen.
+   */
+  await registrarCambioReserva(tx, {
+    hotelId: hotel.id,
+    reservaId: creada.id,
+    accion: "creada",
+    usuarioId: null,
+    origen: "whatsapp",
+  });
 
   return {
     reservaId: creada.id,

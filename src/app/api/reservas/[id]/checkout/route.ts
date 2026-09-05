@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { reservas } from "@/db/schema";
 import { rutaProtegida, ErrorApi } from "@/lib/api";
+import { registrarCambioReserva } from "@/lib/auditoria";
 import { rangoDelDia } from "@/lib/fechas";
 import { configHotel } from "@/lib/hotel";
 import { fechaLocalISO, obtenerReserva } from "../../_lib/comun";
@@ -87,6 +88,32 @@ export const PATCH = rutaProtegida<{ id: string }>(
         checkoutAutomatico: false,
       })
       .where(eq(reservas.id, reserva.id));
+
+    /*
+     * El checkout ADELANTA fecha_checkout (ver el comentario de cabecera), o sea
+     * que pisa la fecha de salida que el huésped tenía contratada. Que ese
+     * movimiento quede registrado es la mitad del valor de auditar esta ruta:
+     * si mañana alguien pregunta por qué la reserva figura saliendo el martes y
+     * no el jueves, la respuesta está acá y no en la memoria de nadie.
+     */
+    await registrarCambioReserva(tx, {
+      hotelId: sesion.hotelId,
+      reservaId: reserva.id,
+      accion: "checkout",
+      usuarioId: sesion.usuarioId,
+      origen: "panel",
+      antes: reserva,
+      despues: { estado: "completada", fechaCheckout: nuevoCheckout },
+      /*
+       * Este endpoint siempre escribe `checkout_realizado_en`, que es la marca
+       * de que la salida ocurrió y NO es un campo auditado (es técnico, ver
+       * CAMPOS_AUDITADOS). Sin esto, el caso "la reserva ya estaba en
+       * completada por PUT y su fecha de salida ya pasó" —el mismo que la
+       * guarda de idempotencia de arriba contempla— no movería ningún campo
+       * auditado y el checkout quedaría sin autor ni hora.
+       */
+      registrarSinCambios: true,
+    });
 
     return {
       mensaje: "Checkout realizado",

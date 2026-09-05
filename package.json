@@ -16,7 +16,9 @@
     "test:watch": "vitest",
     "db:rol": "tsx scripts/crear-rol-app.mts",
     "db:verificar": "tsx scripts/verificar-aislamiento.mts",
-    "db:migrar": "tsx scripts/migrar.mts"
+    "db:migrar": "tsx scripts/migrar.mts",
+    "db:respaldar": "tsx scripts/respaldar.mts",
+    "db:restaurar": "tsx scripts/respaldar.mts --restaurar"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

@@ -21,7 +21,14 @@ import { barrerHotel } from "./_lib";
 export const POST = rutaProtegida(
   async ({ sesion, tx }) => {
     const hotel = await configHotel(tx, sesion.hotelId);
-    const resumen = await barrerHotel(tx, hotel);
+
+    // Mismo barrido que el cron, pero acá SÍ hay alguien: queda su nombre en el
+    // historial de cada reserva cerrada. Es una mutación masiva disparada a
+    // mano; que se sepa quién apretó el botón es el punto.
+    const resumen = await barrerHotel(tx, hotel, {
+      origen: "panel",
+      usuarioId: sesion.usuarioId,
+    });
 
     return {
       success: true,

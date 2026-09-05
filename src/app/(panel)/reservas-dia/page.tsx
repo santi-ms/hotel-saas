@@ -14,6 +14,7 @@ import {
   CreditCard,
   DollarSign,
   Heart,
+  History,
   House,
   IdCard,
   Phone,
@@ -25,6 +26,7 @@ import {
 import { AccionesTopbar } from "@/components/CabeceraPanel";
 import ConfirmModal from "@/components/ConfirmModal";
 import EstadoVacio from "@/components/EstadoVacio";
+import { HistorialReserva } from "@/components/HistorialReserva";
 import Modal from "@/components/Modal";
 import { Skeleton } from "@/components/Skeleton";
 import TicketAlojamiento from "@/components/TicketAlojamiento";
@@ -267,6 +269,17 @@ export default function PaginaReservasDia() {
 
   const [reservaCheckout, setReservaCheckout] = useState<ReservaDia | null>(null);
   const [reservaAEliminar, setReservaAEliminar] = useState<ReservaDia | null>(null);
+
+  /*
+   * Historial de cambios. Va acá y no solo en ver-reservas porque este tablero
+   * es el que MÁS reservas muta: desde estas tarjetas se crea (POST /gestion),
+   * se cierra (PATCH /checkout), se cancela (DELETE) y se cobra (PATCH /pago).
+   * La pantalla donde se hacen los cambios tiene que ser la pantalla donde se
+   * pueden leer.
+   */
+  const [reservaHistorial, setReservaHistorial] = useState<ReservaDia | null>(
+    null,
+  );
 
   const [reservaPago, setReservaPago] = useState<ReservaDia | null>(null);
   const [nuevaFormaPago, setNuevaFormaPago] = useState("");
@@ -1032,6 +1045,19 @@ export default function PaginaReservasDia() {
                               Cancelar Reserva
                             </button>
                           )}
+
+                          {/* Quién tocó esta reserva y qué cambió. Es lo
+                              primero que hay que abrir cuando el huésped dice
+                              que la reserva no era así. */}
+                          <button
+                            type="button"
+                            className="w-full bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 flex items-center justify-center gap-2"
+                            onClick={() => setReservaHistorial(datos)}
+                            aria-label={`Ver historial de la reserva de la habitación ${hab.numero}`}
+                          >
+                            <History className="w-4 h-4" />
+                            Ver historial
+                          </button>
                         </div>
                       </div>
                     ) : (
@@ -1095,6 +1121,21 @@ export default function PaginaReservasDia() {
         textoConfirmar="Sí, cancelar"
         textoCancelar="Volver"
         tipo="peligro"
+      />
+
+      {/* Línea de tiempo de la reserva. El componente pide el historial recién
+          al abrirse, así que tenerlo montado acá no cuesta una consulta. */}
+      <HistorialReserva
+        reservaId={reservaHistorial?.id ?? null}
+        alCerrar={() => setReservaHistorial(null)}
+        etiqueta={
+          reservaHistorial
+            ? reservaHistorial.codigo_confirmacion ??
+              reservaHistorial.nombre_huesped ??
+              `#${reservaHistorial.id.slice(0, 8)}`
+            : undefined
+        }
+        moneda={moneda}
       />
 
       <Modal

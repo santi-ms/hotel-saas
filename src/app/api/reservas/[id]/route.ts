@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { reservas } from "@/db/schema";
 import { rutaProtegida, ErrorApi } from "@/lib/api";
+import { CAMPOS_AUDITADOS, registrarCambioReserva } from "@/lib/auditoria";
 import { configHotel } from "@/lib/hotel";
 import {
   cantidad,
@@ -127,6 +128,45 @@ export const PUT = rutaProtegida<{ id: string }>(
 
     if (Object.keys(cambios).length > 0) {
       await tx.update(reservas).set(cambios).where(eq(reservas.id, reserva.id));
+
+      /*
+       * `reserva` es la fila TAL CUAL estaba: la lectura que ya se hizo arriba
+       * para validar, sin una segunda consulta. Y `cambios` es exactamente lo
+       * que se acaba de escribir, así que el diff no puede desincronizarse del
+       * UPDATE — si mañana alguien agrega un campo editable, entra solo.
+       *
+       * El helper compara y descarta lo que no cambió: guardar la pantalla de
+       * edición sin tocar nada no deja fila.
+       */
+      await registrarCambioReserva(tx, {
+        hotelId: sesion.hotelId,
+        reservaId: reserva.id,
+        // Editar y cancelar por acá son la misma operación para el sistema,
+        // pero no para quien lee el historial: si este PUT deja la reserva
+        // cancelada, eso es lo que se registra.
+        accion:
+          cambios.estado === "cancelada" && reserva.estado !== "cancelada"
+            ? "cancelada"
+            : "editada",
+        usuarioId: sesion.usuarioId,
+        origen: "panel",
+        antes: reserva,
+        despues: cambios,
+        /*
+         * Este UPDATE puede tocar columnas que no se auditan (hoy `clienteId`).
+         * Cuando eso pasa el diff da vacío y, sin esta marca, la edición no
+         * dejaría NINGUNA fila: el historial contestaría "no se tocó" sobre una
+         * reserva que sí se tocó. Se calcula contra CAMPOS_AUDITADOS y no con
+         * una lista a mano para que un campo editable nuevo quede cubierto solo.
+         *
+         * Cuando el body solo trae campos auditados y ninguno cambió, esto es
+         * false y se mantiene la regla de siempre: guardar la pantalla de
+         * edición sin tocar nada no deja fila.
+         */
+        registrarSinCambios: !Object.keys(cambios).every((campo) =>
+          (CAMPOS_AUDITADOS as readonly string[]).includes(campo),
+        ),
+      });
     }
 
     // El body vacío es válido y el original igual respondía OK: se mantiene.
@@ -148,16 +188,39 @@ export const PUT = rutaProtegida<{ id: string }>(
  * apareciendo en GET /reservas.
  */
 export const DELETE = rutaProtegida<{ id: string }>(
-  async ({ tx, params }) => {
+  async ({ sesion, tx, params }) => {
     const { id } = Id.parse(params);
+
+    /*
+     * Se lee la reserva ANTES de tocarla. Es una consulta que antes no estaba, y
+     * es la que hace que esta ruta deje de ser incontestable: un UPDATE ...
+     * RETURNING devuelve la fila NUEVA, o sea "cancelada", que es justo el dato
+     * que ya se sabe. Para poder decir de qué estado venía hay que haberlo leído.
+     *
+     * obtenerReserva ya tira el 404, así que el comportamiento no cambia: id
+     * inexistente (o de otro hotel, que RLS convierte en inexistente) ⇒ 404.
+     */
+    const reserva = await obtenerReserva(tx, id);
 
     const [cancelada] = await tx
       .update(reservas)
       .set({ estado: "cancelada" })
-      .where(eq(reservas.id, id))
+      .where(eq(reservas.id, reserva.id))
       .returning({ id: reservas.id });
 
     if (!cancelada) throw new ErrorApi("Reserva no encontrada", 404);
+
+    // Cancelar dos veces sigue respondiendo lo mismo (es idempotente a
+    // propósito), pero la segunda no deja fila: el diff da vacío.
+    await registrarCambioReserva(tx, {
+      hotelId: sesion.hotelId,
+      reservaId: reserva.id,
+      accion: "cancelada",
+      usuarioId: sesion.usuarioId,
+      origen: "panel",
+      antes: reserva,
+      despues: { estado: "cancelada" },
+    });
 
     return { mensaje: "Reserva cancelada correctamente", estado: "cancelada" };
   },
