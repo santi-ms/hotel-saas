@@ -45,6 +45,30 @@ const PUBLICAS = new Set([
 ]);
 
 /*
+ * Rutas públicas con un tramo variable, que un Set de coincidencia exacta no
+ * puede expresar.
+ *
+ * `/h/<slug>/...` es la superficie que el hotel le muestra a SUS huéspedes: la
+ * página donde se reserva. El público es alguien que no tiene ni va a tener
+ * cuenta acá, así que mandarlo al login sería mandarlo a la nada. Y también son
+ * informativas en el sentido de más arriba: si el dueño abre el link de su
+ * propia página de reservas para revisar cómo se ve, tiene que ver la página,
+ * no un redirect a su panel.
+ */
+const PREFIJOS_PUBLICOS = ["/h/"];
+
+function esPublicaInformativa(pathname: string): boolean {
+  return (
+    PUBLICAS_INFORMATIVAS.has(pathname) ||
+    PREFIJOS_PUBLICOS.some((p) => pathname.startsWith(p))
+  );
+}
+
+function esPublica(pathname: string): boolean {
+  return PUBLICAS.has(pathname) || esPublicaInformativa(pathname);
+}
+
+/*
  * Páginas que solo el dueño puede ver. El resto de la app es para ambos roles.
  *
  * La lista es exactamente la de App.jsx (RutaPrivada rol="dueño"): /dueno,
@@ -92,10 +116,11 @@ export async function proxy(req: NextRequest) {
   const token = req.cookies.get(COOKIE_SESION)?.value;
   const sesion = token ? await leerToken(token) : null;
 
-  if (PUBLICAS.has(pathname)) {
+  if (esPublica(pathname)) {
     // Ya logueado: no tiene sentido mostrarle el login de nuevo. Las
-    // informativas (landing, términos, privacidad) se sirven igual.
-    if (sesion && !PUBLICAS_INFORMATIVAS.has(pathname)) {
+    // informativas (landing, términos, privacidad, la página de reservas de
+    // cada hotel) se sirven igual.
+    if (sesion && !esPublicaInformativa(pathname)) {
       return NextResponse.redirect(new URL(panelDe(sesion.rol), req.url));
     }
     return NextResponse.next();
