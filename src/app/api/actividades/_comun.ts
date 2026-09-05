@@ -265,7 +265,7 @@ export function resolverVencimiento(
  * El original no validaba nada y en destino asignadoA es FK real, así que un
  * uuid inventado sería un 23503 traducido a un 409 confuso.
  *
- * OJO: `usuarios` NO está bajo RLS (ver drizzle/0001_rls.sql), así que el AND
+ * OJO: `usuarios` NO está bajo RLS (ver drizzle/siempre/aislamiento.sql), así que el AND
  * por hotelId es obligatorio y explícito. Sin él se le podría asignar una tarea
  * a un usuario de OTRO hotel mandando su uuid — cross-tenant por la ventana.
  */

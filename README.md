@@ -99,16 +99,28 @@ caro de un SaaS multi-tenant— deja de ser posible.
 
 ### La excepción
 
-`hoteles` y `usuarios` quedan fuera de RLS, a propósito. El login tiene que
-buscar un usuario por email **antes** de saber a qué hotel pertenece: es la
-única consulta legítimamente cross-tenant del sistema, y con `FORCE` activo
-devolvería cero filas. Esas dos tablas están protegidas por código, en las
-rutas de `src/app/api/auth/` y `src/app/api/usuarios/`, donde el filtro por
-`hotelId` es explícito y obligatorio.
+Cuatro tablas quedan fuera de RLS, a propósito, y todas por la misma razón: se
+consultan **antes** de saber quién es el que llama, así que una policy que
+filtra por tenant las volvería ilegibles.
 
-El camino para cerrar también eso está escrito en `drizzle/0001_rls.sql`
-(crear un rol `app_runtime` que no sea dueño de las tablas). Vale la pena
-cuando haya clientes pagando, no antes.
+| Tabla | Por qué |
+|---|---|
+| `usuarios` | El login busca por email antes de saber el hotel |
+| `hoteles` | Se lee para resolver el tenant y la configuración |
+| `claves_api` | Traduce la clave del chatbot a un `hotel_id` |
+| `limites_intentos` | El rate limit corre antes de identificar a nadie |
+| `tokens_password` | Valida un enlace que llegó por mail, sin sesión |
+
+En esas tablas el `WHERE` por `hotelId` (o por el id del propio hotel de la
+sesión) es **obligatorio y explícito** en cada consulta. No hay red de
+contención abajo: es el único lugar del sistema donde un `WHERE` olvidado
+todavía puede filtrar datos entre hoteles, y por eso son las consultas que más
+atención merecen en una revisión.
+
+**El rol importa tanto como las policies.** La app se conecta con `app_runtime`,
+que no es dueño de ninguna tabla y no tiene `BYPASSRLS`. Con el rol que Neon da
+por defecto, todo lo de arriba es decorativo. Lo crea `npm run db:rol` y lo
+verifica `npm run db:verificar`.
 
 ---
 

@@ -133,7 +133,7 @@ try {
     mal(
       "falta la restricción reservas_sin_solapamiento: dos personas pueden " +
         "reservar la misma habitación a la vez. Aplicá " +
-        "drizzle/0002_reservas_solapamiento.sql",
+        "drizzle/siempre/anti-sobreventa.sql",
     );
   } else {
     bien("restricción contra sobreventa");

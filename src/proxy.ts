@@ -16,7 +16,33 @@ import { COOKIE_SESION, leerToken } from "@/lib/token";
  *     JSON, que es lo que el cliente espera; una redirección HTML lo rompería.
  */
 
-const PUBLICAS = new Set(["/", "/login", "/registro"]);
+/*
+ * Rutas que se sirven sin sesión.
+ *
+ * Se dividen en dos porque no se comportan igual cuando SÍ hay sesión:
+ *
+ *   - INFORMATIVAS: la landing y las páginas legales. Tienen sentido con
+ *     sesión y sin ella —alguien logueado puede querer releer los precios, o
+ *     abrir los términos desde el pie de la landing—, así que a estas NO se
+ *     las redirige al panel.
+ *   - Las de autenticación (login, registro, recuperar, restablecer): son la
+ *     puerta de entrada de quien todavía no tiene cuenta o la perdió. A quien
+ *     ya tiene sesión no tiene sentido mostrárselas, y se lo manda a su panel.
+ *
+ * /terminos y /privacidad tienen que estar acá sí o sí: el pie de la landing
+ * las enlaza y su público es justamente el visitante ANÓNIMO. Sin esto, quien
+ * hace clic en "Términos y condiciones" antes de registrarse termina en un
+ * formulario de login, que es exactamente lo contrario de lo que fue a buscar.
+ */
+const PUBLICAS_INFORMATIVAS = new Set(["/", "/terminos", "/privacidad"]);
+
+const PUBLICAS = new Set([
+  ...PUBLICAS_INFORMATIVAS,
+  "/login",
+  "/registro",
+  "/recuperar",
+  "/restablecer",
+]);
 
 /*
  * Páginas que solo el dueño puede ver. El resto de la app es para ambos roles.
@@ -47,7 +73,12 @@ const SOLO_DUEÑO = [
   "/agregar-habitacion",
   "/ver-pedidos",
   "/dashboard-stock",
+  // Administración de la cuenta: quién entra, cuánto se cobra de seña, a qué
+  // cuenta transfieren los huéspedes, y las claves del chatbot. Nada de esto
+  // lo toca una recepción.
   "/usuarios",
+  "/configuracion",
+  "/chatbot",
 ];
 
 function panelDe(rol: string): string {
@@ -61,8 +92,9 @@ export async function proxy(req: NextRequest) {
   const sesion = token ? await leerToken(token) : null;
 
   if (PUBLICAS.has(pathname)) {
-    // Ya logueado: no tiene sentido mostrarle el login de nuevo.
-    if (sesion && pathname !== "/") {
+    // Ya logueado: no tiene sentido mostrarle el login de nuevo. Las
+    // informativas (landing, términos, privacidad) se sirven igual.
+    if (sesion && !PUBLICAS_INFORMATIVAS.has(pathname)) {
       return NextResponse.redirect(new URL(panelDe(sesion.rol), req.url));
     }
     return NextResponse.next();

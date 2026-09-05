@@ -16,7 +16,7 @@ import {
  *
  * Regla invariable: TODA tabla de dominio lleva `hotelId` NOT NULL.
  * El aislamiento se aplica en dos capas independientes:
- *   1. Row Level Security en Postgres (ver drizzle/0001_rls.sql)
+ *   1. Row Level Security en Postgres (ver drizzle/siempre/aislamiento.sql)
  *   2. El helper `withTenant()` en src/db/index.ts
  * Si una falla, la otra sigue conteniendo. Nunca dependas de una sola.
  */
@@ -535,6 +535,42 @@ export const chatSessions = pgTable(
   ],
 );
 
+/* ─────────── RECUPERACIÓN DE CONTRASEÑA ─────────── */
+
+/*
+ * Tokens de un solo uso para restablecer la contraseña.
+ *
+ * Se guarda únicamente el hash SHA-256, igual que `claves_api`: el token en
+ * claro existe solo en el enlace del mail. Si esta tabla se filtra, no alcanza
+ * para entrar a ninguna cuenta.
+ *
+ * Sin `hotelId` y fuera de RLS, por la misma razón que `usuarios`: se consulta
+ * para validar un enlace que llegó por correo, antes de que exista ninguna
+ * noción de tenant. El filtro va siempre explícito en el WHERE.
+ *
+ * `usadoEn` en vez de borrar la fila: deja rastro de que el flujo se completó,
+ * que es lo que se mira ante un "yo no cambié nada".
+ */
+export const tokensPassword = pgTable(
+  "tokens_password",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    usuarioId: uuid("usuario_id")
+      .notNull()
+      .references(() => usuarios.id, { onDelete: "cascade" }),
+    hash: text("hash").notNull(),
+    expiraEn: timestamp("expira_en", { withTimezone: true }).notNull(),
+    usadoEn: timestamp("usado_en", { withTimezone: true }),
+    creadoEn: timestamp("creado_en", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("tokens_password_hash_key").on(t.hash),
+    index("tokens_password_usuario_idx").on(t.usuarioId),
+  ],
+);
+
 /* ─────────── RATE LIMITING ─────────── */
 
 // Tabla de plataforma, sin hotel_id y fuera de RLS: se consulta ANTES de saber
@@ -563,3 +599,4 @@ export type Actividad = typeof actividades.$inferSelect;
 export type Stock = typeof stock.$inferSelect;
 export type MovimientoStock = typeof movimientosStock.$inferSelect;
 export type ChatSession = typeof chatSessions.$inferSelect;
+export type TokenPassword = typeof tokensPassword.$inferSelect;
