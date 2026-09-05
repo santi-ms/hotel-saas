@@ -55,7 +55,11 @@ declare
     'actividades',
     'stock',
     'movimientos_stock',
-    'chat_sessions'
+    'chat_sessions',
+    -- Tabla de dominio como cualquier otra: adentro está el nombre del huésped
+    -- y los montos que tenía la reserva antes de cada cambio. Que sea "solo
+    -- auditoría" no la hace menos sensible; la hace más.
+    'auditoria_reservas'
   ];
 begin
   foreach t in array tablas loop
@@ -99,8 +103,8 @@ end $$;
 -- Con eso el aislamiento pasa a ser total y deja de depender del código.
 
 -- ─────────── VERIFICACIÓN ───────────
--- Confirma que quedó aplicado. Las 10 tablas de dominio deben aparecer
--- con rowsecurity = true Y forcerowsecurity = true.
+-- Confirma que quedó aplicado. Las 11 tablas de dominio de la lista de arriba
+-- deben aparecer con rowsecurity = true Y forcerowsecurity = true.
 
 select
   c.relname            as tabla,

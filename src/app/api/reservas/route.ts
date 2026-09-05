@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { reservas } from "@/db/schema";
 import { rutaProtegida } from "@/lib/api";
+import { registrarCambioReserva } from "@/lib/auditoria";
 import { configHotel } from "@/lib/hotel";
 import {
   cantidad,
@@ -133,6 +134,14 @@ export const POST = rutaProtegida(async ({ req, sesion, tx }) => {
       cantidadPersonas: datos.cantidad_personas ?? null,
     })
     .returning();
+
+  await registrarCambioReserva(tx, {
+    hotelId: sesion.hotelId,
+    reservaId: creada.id,
+    accion: "creada",
+    usuarioId: sesion.usuarioId,
+    origen: "panel",
+  });
 
   // El original devolvía solo { mensaje } y el frontend tenía que releer la
   // lista entera para enterarse del id de lo que acababa de crear.

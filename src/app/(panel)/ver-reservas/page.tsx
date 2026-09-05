@@ -13,6 +13,7 @@ import {
   Eye,
   FileText,
   Filter,
+  History,
   Home,
   MessageCircle,
   PawPrint,
@@ -25,6 +26,7 @@ import {
 import { AccionesTopbar } from "@/components/CabeceraPanel";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { EstadoVacio } from "@/components/EstadoVacio";
+import { HistorialReserva } from "@/components/HistorialReserva";
 import { Modal } from "@/components/Modal";
 import { SkeletonStats, SkeletonTable } from "@/components/Skeleton";
 import { useToast } from "@/components/Toast";
@@ -445,6 +447,7 @@ export default function PaginaVerReservas() {
   const [idDetalle, setIdDetalle] = useState<string | null>(null);
   const [idEditar, setIdEditar] = useState<string | null>(null);
   const [idCancelar, setIdCancelar] = useState<string | null>(null);
+  const [idHistorial, setIdHistorial] = useState<string | null>(null);
   const [formulario, setFormulario] = useState<Formulario | null>(null);
   const [guardando, setGuardando] = useState(false);
 
@@ -578,6 +581,7 @@ export default function PaginaVerReservas() {
 
   const detalle = reservas.find((r) => r.id === idDetalle) ?? null;
   const editando = reservas.find((r) => r.id === idEditar) ?? null;
+  const conHistorial = reservas.find((r) => r.id === idHistorial) ?? null;
 
   const aplicarCambios = useCallback((id: string, cambios: Partial<Reserva>) => {
     setReservas((previas) =>
@@ -1127,6 +1131,18 @@ export default function PaginaVerReservas() {
                               >
                                 <Eye className="w-4 h-4" />
                               </button>
+                              {/* Historial: quién tocó esta reserva y qué
+                                  cambió. Es lo primero que hay que abrir cuando
+                                  el huésped dice que la reserva no era así. */}
+                              <button
+                                type="button"
+                                onClick={() => setIdHistorial(reserva.id)}
+                                className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-all duration-200 hover:scale-110 active:scale-95"
+                                title="Ver historial de cambios"
+                                aria-label={`Ver historial de la reserva ${etiqueta(reserva)}`}
+                              >
+                                <History className="w-4 h-4" />
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => abrirEdicion(reserva)}
@@ -1195,6 +1211,14 @@ export default function PaginaVerReservas() {
           )}
         </div>
       </div>
+
+      {/* Historial de cambios de una reserva */}
+      <HistorialReserva
+        reservaId={idHistorial}
+        alCerrar={() => setIdHistorial(null)}
+        etiqueta={conHistorial ? etiqueta(conHistorial) : undefined}
+        moneda={moneda}
+      />
 
       {/* Cancelar reserva (sólo dueño) */}
       <ConfirmModal

@@ -4,10 +4,14 @@ import { Hotel, Mail } from "lucide-react";
 /*
  * Pie de la landing.
  *
- * /terminos y /privacidad son placeholders (ver esos archivos), pero SON
- * visitables: están en PUBLICAS_INFORMATIVAS de src/proxy.ts, que es el grupo
- * que además no rebota a quien ya tiene sesión. Si alguien las saca de ahí,
- * estos dos links se convierten en un viaje al login.
+ * /terminos y /privacidad ya tienen texto redactado, pero es un BORRADOR
+ * pendiente de revisión legal y las dos páginas lo dicen arriba de todo. Antes
+ * de anunciar el servicio a desconocidos hay que cerrar los [A DEFINIR] que
+ * quedaron marcados ahí (precio de lista, jurisdicción, retención y borrado).
+ *
+ * Están en PUBLICAS_INFORMATIVAS de src/proxy.ts, que es el grupo que además
+ * no rebota a quien ya tiene sesión. Si alguien las saca de ahí, estos dos
+ * links se convierten en un viaje al login.
  *
  * El mail de contacto es todavía una cuenta personal, no una casilla del
  * negocio. Es lo único que se publica acá de una persona real: conviene

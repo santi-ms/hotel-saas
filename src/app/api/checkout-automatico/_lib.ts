@@ -1,6 +1,10 @@
 import { and, asc, eq, inArray, lte } from "drizzle-orm";
 import type { TenantDb } from "@/db";
 import { clientes, habitaciones, reservas } from "@/db/schema";
+import {
+  registrarCambiosReservas,
+  type OrigenReserva,
+} from "@/lib/auditoria";
 import { formatearYMD, instanteLocal, partesEn } from "@/lib/fechas";
 
 /*
@@ -151,6 +155,19 @@ export type ResumenBarrido = {
 };
 
 /**
+ * Quién disparó el barrido. El cron no tiene usuario; el disparo manual sí.
+ *
+ * Es un parámetro obligatorio y va ANTES del opcional `ahora` a propósito: así
+ * un tercer camino que llame a esta función no compila hasta decir de dónde
+ * viene. Un checkout masivo sin origen en la auditoría no se puede explicar
+ * después.
+ */
+export type QuienBarre = {
+  origen: OrigenReserva;
+  usuarioId: string | null;
+};
+
+/**
  * Cierra las reservas vencidas de UN hotel. `tx` ya tiene el tenant fijado.
  *
  * Dos consultas en total, no dos por reserva: el original hacía un db.get() de
@@ -158,7 +175,8 @@ export type ResumenBarrido = {
  */
 export async function barrerHotel(
   tx: TenantDb,
-  hotel: { zonaHoraria: string; horaCheckout: number },
+  hotel: { id: string; zonaHoraria: string; horaCheckout: number },
+  quien: QuienBarre,
   ahora: Date = new Date(),
 ): Promise<ResumenBarrido> {
   const { zonaHoraria } = hotel;
@@ -222,6 +240,32 @@ export async function barrerHotel(
     .returning({ id: reservas.id });
 
   const barridas = new Set(actualizadas.map((a) => a.id));
+
+  /*
+   * Una fila de auditoría por reserva cerrada, en un solo INSERT.
+   *
+   * El "antes" se puede afirmar sin releer nada: `pendientesDeBarrido` exige
+   * estado = "activa" y esa misma condición se repite en el WHERE del UPDATE,
+   * así que Postgres la reevaluó sobre la versión vigente de cada fila. Todo lo
+   * que está en `barridas` estaba en "activa" un instante antes.
+   *
+   * El barrido NO toca fecha_checkout (ver el comentario de cabecera), así que
+   * el único campo auditable que se movió es el estado.
+   */
+  if (barridas.size > 0) {
+    await registrarCambiosReservas(
+      tx,
+      [...barridas].map((reservaId) => ({
+        hotelId: hotel.id,
+        reservaId,
+        accion: "checkout" as const,
+        usuarioId: quien.usuarioId,
+        origen: quien.origen,
+        antes: { estado: "activa" as const },
+        despues: { estado: "completada" as const },
+      })),
+    );
+  }
 
   const liberadas: HabitacionLiberada[] = candidatas
     .filter((c) => barridas.has(c.id))

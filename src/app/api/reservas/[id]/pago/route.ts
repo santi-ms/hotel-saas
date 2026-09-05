@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { reservas } from "@/db/schema";
-import { rutaProtegida, ErrorApi } from "@/lib/api";
-import { leerBody } from "../../_lib/comun";
+import { rutaProtegida } from "@/lib/api";
+import { registrarCambioReserva } from "@/lib/auditoria";
+import { leerBody, obtenerReserva } from "../../_lib/comun";
 
 /*
  * Cambia la forma de pago.
@@ -22,17 +23,37 @@ import { leerBody } from "../../_lib/comun";
 const Id = z.object({ id: z.string().uuid() });
 const Pago = z.object({ forma_pago: z.string().trim().min(1).max(60) });
 
-export const PATCH = rutaProtegida<{ id: string }>(async ({ req, tx, params }) => {
-  const { id } = Id.parse(params);
-  const { forma_pago } = Pago.parse(await leerBody(req));
+export const PATCH = rutaProtegida<{ id: string }>(
+  async ({ req, sesion, tx, params }) => {
+    const { id } = Id.parse(params);
+    const { forma_pago } = Pago.parse(await leerBody(req));
 
-  const [actualizada] = await tx
-    .update(reservas)
-    .set({ formaPago: forma_pago })
-    .where(eq(reservas.id, id))
-    .returning({ id: reservas.id });
+    /*
+     * Se lee antes de escribir, cosa que esta ruta no hacía. Es lo que permite
+     * registrar de qué forma de pago se venía: como esta columna hace también de
+     * estado de la seña (ver la deuda anotada arriba), pisarla puede sacar una
+     * reserva del listado de señas pendientes, y sin el valor anterior no hay
+     * cómo saber que eso pasó ni quién lo hizo.
+     *
+     * obtenerReserva tira el mismo 404 que devolvía el `returning` vacío.
+     */
+    const reserva = await obtenerReserva(tx, id);
 
-  if (!actualizada) throw new ErrorApi("Reserva no encontrada", 404);
+    await tx
+      .update(reservas)
+      .set({ formaPago: forma_pago })
+      .where(eq(reservas.id, reserva.id));
 
-  return { mensaje: "Forma de pago actualizada" };
-});
+    await registrarCambioReserva(tx, {
+      hotelId: sesion.hotelId,
+      reservaId: reserva.id,
+      accion: "pago",
+      usuarioId: sesion.usuarioId,
+      origen: "panel",
+      antes: reserva,
+      despues: { formaPago: forma_pago },
+    });
+
+    return { mensaje: "Forma de pago actualizada" };
+  },
+);
