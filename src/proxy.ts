@@ -79,6 +79,7 @@ const SOLO_DUEÑO = [
   "/usuarios",
   "/configuracion",
   "/chatbot",
+  "/suscripcion",
 ];
 
 function panelDe(rol: string): string {

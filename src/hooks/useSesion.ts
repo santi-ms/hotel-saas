@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/cliente-api";
+import type { EstadoSuscripcion } from "@/lib/suscripcion";
 
 /*
  * Reemplaza a hooks/useAuth.js del original.
@@ -12,6 +13,19 @@ import { api } from "@/lib/cliente-api";
  * GET /api/auth/sesion, que además devuelve la config del hotel (nombre,
  * moneda, zona horaria) que las pantallas necesitan para formatear.
  */
+
+/**
+ * Lo que GET /api/auth/sesion devuelve en `acceso`.
+ *
+ * Es el `Acceso` de lib/suscripcion pasado por JSON, así que `venceEn` llega
+ * como texto ISO y no como Date. Se lee con useAcceso(), que lo convierte.
+ */
+export type AccesoCliente = {
+  estado: EstadoSuscripcion;
+  puedeEscribir: boolean;
+  aviso: string | null;
+  venceEn: string | null;
+};
 
 export type SesionCliente = {
   usuario: { id: string; email: string; rol: "dueño" | "empleado" };
@@ -23,6 +37,12 @@ export type SesionCliente = {
     moneda: string;
     zonaHoraria: string;
   };
+  /*
+   * Nullable a propósito, aunque el servidor siempre lo manda: durante un
+   * deploy conviven el bundle nuevo y la respuesta vieja. Que falte tiene que
+   * significar "no sabemos" y no "bloqueá", que es lo que hace useAcceso().
+   */
+  acceso: AccesoCliente | null;
 };
 
 type Estado =

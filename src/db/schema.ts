@@ -50,6 +50,29 @@ export const estadoActividadEnum = pgEnum("estado_actividad", [
 ]);
 export const prioridadEnum = pgEnum("prioridad", ["baja", "media", "alta"]);
 
+/*
+ * Estado de la suscripción del hotel. Es lo que decide si puede escribir.
+ *
+ *   prueba      → todavía no pagó nunca, tiene fecha de vencimiento
+ *   activa      → al día
+ *   pago_fallido→ un cobro rebotó; sigue trabajando normal durante la gracia
+ *   suspendida  → se venció la gracia: SOLO LECTURA, no se le corta el acceso
+ *   cancelada   → se dio de baja
+ *
+ * Por qué "suspendida" no es un corte: del otro lado hay una recepción que a
+ * las 8 de la mañana necesita saber quién hace check-in ese día, con huéspedes
+ * parados en el mostrador. Dejar leer no cuesta nada y evita que el hotel odie
+ * al proveedor justo cuando hay que cobrarle. Además la mayoría de los impagos
+ * son tarjetas vencidas, no gente que se quiere ir.
+ */
+export const estadoSuscripcionEnum = pgEnum("estado_suscripcion", [
+  "prueba",
+  "activa",
+  "pago_fallido",
+  "suspendida",
+  "cancelada",
+]);
+
 // Canal por el que entró el cliente. En el original no existía: los clientes
 // creados por la web y por WhatsApp se distinguían solo por un DNI inventado
 // ("WEB-12345678", "WA-12345678") que además colisionaba entre teléfonos
@@ -535,6 +558,102 @@ export const chatSessions = pgTable(
   ],
 );
 
+/* ─────────── SUSCRIPCIÓN ─────────── */
+
+/*
+ * La suscripción del hotel. Una fila por hotel.
+ *
+ * Fuera de RLS, igual que `hoteles`: se consulta en cada request para decidir
+ * si el hotel puede escribir, y esa consulta corre antes de fijar el tenant.
+ * El WHERE por hotelId es obligatorio y explícito.
+ *
+ * El estado es la única fuente de verdad sobre si se puede escribir. NO se
+ * deriva de las fechas en el momento de leer: lo mueve el cron diario y lo
+ * mueven los webhooks del proveedor de pago. Derivarlo al vuelo significaría
+ * que dos partes del sistema pueden calcular cosas distintas el mismo día.
+ */
+export const suscripciones = pgTable(
+  "suscripciones",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    hotelId: uuid("hotel_id")
+      .notNull()
+      .references(() => hoteles.id, { onDelete: "cascade" }),
+
+    estado: estadoSuscripcionEnum("estado").notNull().default("prueba"),
+
+    // Cuándo se termina la prueba. Sin esto, todo hotel que se registra queda
+    // probando para siempre y no hay a quién cobrarle.
+    pruebaHasta: timestamp("prueba_hasta", { withTimezone: true }),
+
+    // Período pago vigente. `finPeriodo` es hasta cuándo está cubierto.
+    inicioPeriodo: timestamp("inicio_periodo", { withTimezone: true }),
+    finPeriodo: timestamp("fin_periodo", { withTimezone: true }),
+
+    // Hasta cuándo se lo deja escribir después de un cobro fallido. Cuando
+    // pasa esta fecha el cron lo mueve a "suspendida" (solo lectura).
+    graciaHasta: timestamp("gracia_hasta", { withTimezone: true }),
+
+    // Identificador de la suscripción en Mercado Pago (preapproval_id). Es lo
+    // que permite conciliar: ante un reclamo, se compara esta fila contra lo
+    // que dice el proveedor.
+    proveedorId: text("proveedor_id"),
+    // Importe y moneda acordados, congelados al momento de suscribirse: si
+    // mañana cambia el precio de lista, lo que este hotel paga no cambia solo.
+    montoMensual: doublePrecision("monto_mensual"),
+    moneda: text("moneda").notNull().default("ARS"),
+
+    canceladaEn: timestamp("cancelada_en", { withTimezone: true }),
+    creadoEn: timestamp("creado_en", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    actualizadoEn: timestamp("actualizado_en", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("suscripciones_hotel_key").on(t.hotelId),
+    uniqueIndex("suscripciones_proveedor_key").on(t.proveedorId),
+    // El cron diario busca las que vencen: prueba terminada o gracia agotada.
+    index("suscripciones_estado_idx").on(t.estado),
+  ],
+);
+
+/*
+ * Eventos recibidos del proveedor de pago.
+ *
+ * Existe por una sola razón: IDEMPOTENCIA. Mercado Pago reintenta los webhooks
+ * y manda el mismo evento varias veces. Sin esta tabla, un reintento le suma
+ * otro mes gratis a alguien, o le corta el acceso a quien acaba de pagar.
+ *
+ * También es el registro para conciliar: cuando un hotel diga "yo pagué", acá
+ * está qué llegó, cuándo, y qué se hizo con eso.
+ *
+ * Fuera de RLS: el webhook llega sin sesión y sin tenant conocido.
+ */
+export const eventosPago = pgTable(
+  "eventos_pago",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // El id del evento en el proveedor. Es la clave de la idempotencia.
+    proveedorEventoId: text("proveedor_evento_id").notNull(),
+    tipo: text("tipo").notNull(),
+    // El cuerpo crudo, tal cual llegó. Ante una discusión, esto es la prueba.
+    cuerpo: text("cuerpo"),
+    suscripcionId: uuid("suscripcion_id").references(() => suscripciones.id, {
+      onDelete: "set null",
+    }),
+    resultado: text("resultado"),
+    recibidoEn: timestamp("recibido_en", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("eventos_pago_proveedor_key").on(t.proveedorEventoId),
+    index("eventos_pago_suscripcion_idx").on(t.suscripcionId),
+  ],
+);
+
 /* ─────────── RECUPERACIÓN DE CONTRASEÑA ─────────── */
 
 /*
@@ -600,3 +719,5 @@ export type Stock = typeof stock.$inferSelect;
 export type MovimientoStock = typeof movimientosStock.$inferSelect;
 export type ChatSession = typeof chatSessions.$inferSelect;
 export type TokenPassword = typeof tokensPassword.$inferSelect;
+export type Suscripcion = typeof suscripciones.$inferSelect;
+export type EventoPago = typeof eventosPago.$inferSelect;

@@ -37,7 +37,18 @@ function obtenerCliente(): Resend | null {
   return clienteCache;
 }
 
-export async function enviarCorreo(correo: Correo): Promise<void> {
+/**
+ * Manda el correo. NO tira si el proveedor falla — devuelve `false`.
+ *
+ * Devolver un booleano en vez de nada es lo que permite que quien llama sepa
+ * la diferencia entre "salió" y "no salió". El cron de suscripciones registra
+ * ese resultado en `eventos_pago`: sin esto anotaba "enviado a 1 de 1" aunque
+ * Resend estuviera caído, y ese registro es justamente lo que se mira cuando
+ * un hotel dice "a mí nunca me avisaron".
+ *
+ * Los tres callers que ignoran el valor devuelto siguen andando igual.
+ */
+export async function enviarCorreo(correo: Correo): Promise<boolean> {
   const cliente = obtenerCliente();
 
   if (!cliente) {
@@ -55,7 +66,10 @@ export async function enviarCorreo(correo: Correo): Promise<void> {
           .join("\n") +
         "\n  ------------------------------------------------------------\n",
     );
-    return;
+    // `true` a propósito: en desarrollo la consola ES el canal de entrega, y
+    // devolver false acá haría que todo el sistema se comporte distinto en dev
+    // que en producción por una variable que en dev no se pone nunca.
+    return true;
   }
 
   const desde = process.env.CORREO_DESDE;
@@ -65,7 +79,7 @@ export async function enviarCorreo(correo: Correo): Promise<void> {
     console.error(
       `[correo] Falta CORREO_DESDE: no se pudo enviar el correo a ${correo.para}.`,
     );
-    return;
+    return false;
   }
 
   const { error } = await cliente.emails.send({
@@ -82,7 +96,10 @@ export async function enviarCorreo(correo: Correo): Promise<void> {
     // que romper la respuesta acá sólo confundiría más. Queda en el log para
     // notar la falla del proveedor.
     console.error("[correo] Resend no pudo enviar el mensaje:", error);
+    return false;
   }
+
+  return true;
 }
 
 /** Escapa texto de usuario (nombre, nombre del hotel) antes de insertarlo en HTML. */

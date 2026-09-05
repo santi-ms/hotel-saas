@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ZodError } from "zod";
 import { ErrorAuth, requerirSesion, requerirDueño, type Sesion } from "./auth";
 import { resolverHotelPorClave } from "./claves-api";
+import { accesoDelHotel, type Acceso } from "./suscripcion";
 import { withTenant, type TenantDb } from "@/db";
 
 /*
@@ -18,6 +19,8 @@ export type Contexto<P = Record<string, string>> = {
   sesion: Sesion;
   tx: TenantDb;
   params: P;
+  /** Estado de la suscripción, por si el handler necesita mirarlo. */
+  acceso: Acceso;
 };
 
 type Handler<P> = (ctx: Contexto<P>) => Promise<unknown>;
@@ -25,7 +28,18 @@ type Handler<P> = (ctx: Contexto<P>) => Promise<unknown>;
 type Opciones = {
   /** Si es true, corta con 403 a los empleados. */
   soloDueño?: boolean;
+  /**
+   * Deja pasar la escritura aunque la suscripción esté suspendida.
+   *
+   * Es para las rutas SIN las cuales el hotel no podría volver a pagar: la
+   * suscripción misma, el medio de pago, cerrar sesión. Bloquearlas sería
+   * encerrar al cliente afuera y después pedirle que entre.
+   */
+  siempreDisponible?: boolean;
 };
+
+/** Métodos que cuentan como escribir. GET y HEAD siempre pasan. */
+const METODOS_ESCRITURA = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 export function rutaProtegida<P = Record<string, string>>(
   handler: Handler<P>,
@@ -42,8 +56,25 @@ export function rutaProtegida<P = Record<string, string>>(
 
       const params = await ctx.params;
 
+      const acceso = await accesoDelHotel(sesion.hotelId);
+
+      // Solo lectura cuando no pagó. Se bloquea acá, en el servidor, y no
+      // escondiendo botones: la API responde igual a quien la llame directo.
+      if (
+        !acceso.puedeEscribir &&
+        !opciones.siempreDisponible &&
+        METODOS_ESCRITURA.has(req.method)
+      ) {
+        throw new ErrorApi(
+          acceso.aviso ??
+            "La suscripción no está activa. Podés consultar, pero no cargar " +
+              "cambios hasta regularizarla.",
+          402, // Payment Required: dice exactamente qué pasa.
+        );
+      }
+
       const resultado = await withTenant(sesion.hotelId, (tx) =>
-        Promise.resolve(handler({ req, sesion, tx, params })),
+        Promise.resolve(handler({ req, sesion, tx, params, acceso })),
       );
 
       if (resultado instanceof NextResponse) return resultado;
