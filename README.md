@@ -175,25 +175,50 @@ código. Ahora es por hotel, que es lo mínimo para vender fuera del país.
   contra la especificación del código viejo
 - **Las 15 pantallas del panel**, con las mismas rutas, el mismo menú por rol y
   la misma identidad visual
-- Checkout automático como Vercel Cron, autenticado con `CRON_SECRET`
+- Checkout automático y vencimientos de suscripción como Vercel Crons
 - Chatbot de WhatsApp con resolución de hotel por clave de API
-- Typecheck, build de producción y los 7 tests de aislamiento en verde
+- **Landing, registro, recuperación de contraseña y configuración del hotel**:
+  un alojamiento se da de alta y se configura solo, sin intervención nuestra
+- **Cobro por suscripción con Mercado Pago**, con webhook idempotente y modo
+  solo lectura tras siete días de gracia — nunca corte de acceso
+- **Página pública de reservas** en `/h/<slug>/reservar`
+- Auditoría de reservas, reporte de errores y registro de las corridas de cron
+- Términos y privacidad redactados contra lo que el código realmente hace
+- Typecheck, lint, build y los 25 tests en verde
 
 **Falta**
 
-- Facturación y límites por plan (`hoteles.plan` existe pero no se aplica)
+- **Credenciales de producción**: Mercado Pago y Resend. Sin ellas el sistema
+  arranca igual y funciona todo menos cobrar y mandar correos — está diseñado
+  así a propósito.
+- **Revisión legal** de `/terminos` y `/privacidad`. Son borradores honestos
+  con marcadores `[A DEFINIR]` donde hace falta una decisión humana; ninguna
+  afirmación es inventada, pero un abogado tiene que cerrarlos.
 - Onboarding guiado: hoy un hotel nuevo entra a un panel vacío. Existe
   `POST /api/habitaciones/sembrar` para cargar el inventario de una, pero no
   hay pantalla que lo use.
-- Página de signup. El alta de hotel funciona por API pero no tiene interfaz.
 - Migrar los datos del Hotel Santino, si alguna vez se decide pasarlo acá.
   Antes hay que correr el reporte de reservas huérfanas del sistema viejo: las
   filas que marca son las que van a rebotar contra las claves foráneas.
-- Decisiones de producto que quedaron anotadas y sin tomar: separar
-  `forma_pago` en medio de pago y estado de seña (hoy hace las dos cosas), y
+- Dos decisiones de producto anotadas y sin tomar: separar `forma_pago` en
+  medio de pago y estado de seña (hoy hace las dos cosas, y por eso una reserva
+  desaparece de la pantalla de señas pendientes cuando se registra el pago), y
   una tabla de pagos que registre lo que realmente entró — hoy los reportes
   imputan el total de la estadía al día del check-in aunque solo se haya
   cobrado la seña.
+
+### Despliegue
+
+Repositorio: `santi-ms/hotel-saas`. Proyecto de Vercel: `hotel-saas` en el
+equipo KodoLab, enlazado al repo, así que cada push a `main` despliega solo.
+
+Después del primer despliegue con `DATABASE_URL` cargada, correr esto contra
+producción: es lo que confirma que el aislamiento entre hoteles quedó activo
+del otro lado, y sale con código 1 si no.
+
+```bash
+DATABASE_URL="la-de-produccion" npm run db:verificar
+```
 
 ### El patrón para portar endpoints
 
