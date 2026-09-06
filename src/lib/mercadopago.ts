@@ -3,8 +3,8 @@ import MercadoPagoConfig, {
   PreApproval,
   WebhookSignatureValidator,
 } from "mercadopago";
-import { z } from "zod";
 import { ErrorApi } from "./api";
+import { PRECIO_INVALIDO, precioDeLista } from "./precio";
 
 /*
  * Cobro RECURRENTE con Mercado Pago.
@@ -34,9 +34,6 @@ import { ErrorApi } from "./api";
  */
 
 /* ─────────── CONFIGURACIÓN ─────────── */
-
-/** Precio de lista si no está MP_PRECIO_MENSUAL. En la moneda de la suscripción. */
-const PRECIO_POR_DEFECTO = 25_000;
 
 /** Un cobro por mes. Es lo único que vende el producto hoy. */
 const FRECUENCIA = { cantidad: 1, tipo: "months" } as const;
@@ -107,31 +104,18 @@ export function hayMercadoPago(): boolean {
   return Boolean(process.env.MP_ACCESS_TOKEN?.trim());
 }
 
-// z.number() de Zod 4 ya rechaza NaN e infinitos por su cuenta.
-const Precio = z.coerce.number().positive();
-
 /**
- * Cuánto se cobra por mes.
+ * Cuánto se cobra por mes, en el camino del cobro.
  *
- * Si MP_PRECIO_MENSUAL está pero es basura NO se cae al valor por defecto: se
- * corta. Cobrar un importe distinto del que quiso quien configuró el sistema es
- * peor que no cobrar hoy — el dinero ya salió de la tarjeta de alguien.
+ * El precio en sí lo define src/lib/precio.ts. Lo único que agrega esta capa es
+ * convertir el "no sé cuánto cobrar" en un error HTTP: acá adentro estamos por
+ * pedirle plata a alguien, así que un precio mal configurado tiene que cortar
+ * la operación, no seguir con un número inventado.
  */
 export function precioMensual(): number {
-  const crudo = process.env.MP_PRECIO_MENSUAL?.trim();
-  if (!crudo) return PRECIO_POR_DEFECTO;
-
-  const leido = Precio.safeParse(crudo);
-
-  if (!leido.success) {
-    throw new ErrorApi(
-      "MP_PRECIO_MENSUAL tiene un valor inválido. Tiene que ser un número " +
-        'mayor que cero, sin símbolos ni separadores de miles (ej: "25000").',
-      500,
-    );
-  }
-
-  return leido.data;
+  const precio = precioDeLista();
+  if (!precio) throw new ErrorApi(PRECIO_INVALIDO, 500);
+  return precio.monto;
 }
 
 /* ─────────── PREAPPROVAL ─────────── */

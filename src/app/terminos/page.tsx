@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Hotel, TriangleAlert } from "lucide-react";
+import { formatearMoneda } from "@/lib/moneda";
+import { precioDeLista } from "@/lib/precio";
 
 /*
  * Términos y condiciones — BORRADOR PARA REVISIÓN LEGAL.
@@ -20,12 +22,16 @@ import { ArrowLeft, Hotel, TriangleAlert } from "lucide-react";
  *     siguen escribiendo en modo consulta  → src/lib/api.ts: el 402 lo aplica
  *                                            SOLO rutaProtegida; rutaBot y
  *                                            rutaPublica no miran suscripción
- *   - qué correos existen de verdad        → los cuatro llamadores de
+ *   - el precio y su moneda                → src/lib/precio.ts, la misma
+ *                                            fuente que lee la landing
+ *   - qué correos existen de verdad        → los cinco llamadores de
  *                                            enviarCorreo(): auth/recuperar,
  *                                            usuarios/[id]/password,
- *                                            cron/suscripciones y
- *                                            lib/registro-cron. No hay ninguno
- *                                            para un cobro rebotado
+ *                                            cron/suscripciones,
+ *                                            lib/registro-cron y
+ *                                            lib/aviso-cobro (éste último sí
+ *                                            avisa el cobro rebotado, lo
+ *                                            dispara el webhook)
  *   - dos roles fijos, sin permisos finos  → POST /api/usuarios impone
  *                                            rol "empleado" y rechaza el campo
  *   - quién mueve los estados              → src/app/api/cron/suscripciones y
@@ -80,6 +86,11 @@ const SECCIONES = {
 type IdSeccion = keyof typeof SECCIONES;
 
 export default function Terminos() {
+  // Mismo origen que la landing y que el cobro. Escribir el importe a mano acá
+  // sería repetir el error que este párrafo denunciaba: tres lugares diciendo
+  // precios distintos, y encima uno de ellos con valor contractual.
+  const precio = precioDeLista();
+
   return (
     <div className="min-h-screen bg-surface flex flex-col">
       <header className="border-b border-outline-variant">
@@ -244,12 +255,23 @@ export default function Terminos() {
             </Lista>
             <P>
               <strong>Precio de lista:</strong>{" "}
-              <ADefinir>
-                cuál es el precio vigente y en qué moneda. Hoy la página de
-                precios anuncia USD 30 por mes y el valor por defecto del
-                servidor es 25.000 con moneda ARS: son dos números distintos y
-                hay que fijar cuál rige antes de publicar esto
-              </ADefinir>
+              {precio ? (
+                <>
+                  {formatearMoneda(precio.monto, precio.moneda)}{" "}
+                  {precio.moneda} por mes, por alojamiento. Es lo que paga quien
+                  se suscribe hoy, y el mismo número que muestra la página de
+                  precios: los dos salen del mismo valor configurado en el
+                  servidor. Si ya estabas suscripto, lo que se te debita es el
+                  importe congelado del punto anterior, que puede ser distinto
+                  de éste.
+                </>
+              ) : (
+                <ADefinir>
+                  el precio vigente. El servidor tiene el precio mal
+                  configurado, así que hoy no hay un importe que publicar acá
+                  sin inventarlo
+                </ADefinir>
+              )}
             </P>
             <P>
               <strong>Impuestos y comprobantes:</strong>{" "}
@@ -287,8 +309,11 @@ export default function Terminos() {
             <Lista ordenada>
               <li>
                 <strong>Rebota el cobro.</strong> Seguís trabajando exactamente
-                igual durante <strong>7 días corridos</strong>. En el panel
-                aparece un aviso con los días que quedan.
+                igual durante <strong>7 días corridos</strong>. Te avisamos por
+                correo al dueño y en el panel aparece un aviso con los días que
+                quedan. Si Mercado Pago reintenta y vuelve a rebotar dentro del
+                mismo episodio no te llega un correo por cada intento: sale uno
+                solo.
               </li>
               <li>
                 <strong>Pasan esos 7 días sin regularizar.</strong> La cuenta
@@ -443,19 +468,9 @@ export default function Terminos() {
               </li>
               <li>
                 Mantener el correo del dueño al día: por ahí salen el aviso de
-                que la prueba se está por terminar, el del día que se termina y
-                el de que la cuenta pasó a modo consulta. Si ese correo no llega,
-                no te vas a enterar.{" "}
-                <strong>
-                  Que un cobro rebote, en cambio, no se avisa por correo:
-                </strong>{" "}
-                eso hoy aparece únicamente adentro del panel, con los días de
-                gracia que quedan, así que alguien tiene que entrar a mirar.{" "}
-                <ADefinir>
-                  si se va a mandar también un correo cuando rebota un cobro. Hoy
-                  no existe, y sin él un alojamiento puede gastar los 7 días de
-                  gracia sin haber recibido ningún mensaje
-                </ADefinir>
+                que la prueba se está por terminar, el del día que se termina,
+                el de que un cobro rebotó y el de que la cuenta pasó a modo
+                consulta. Si ese correo no llega, no te vas a enterar.
               </li>
               <li>
                 Cuidar las contraseñas y darle a cada persona su propio usuario.

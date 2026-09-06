@@ -7,7 +7,7 @@ import { Hotel, Mail } from "lucide-react";
  * /terminos y /privacidad ya tienen texto redactado, pero es un BORRADOR
  * pendiente de revisión legal y las dos páginas lo dicen arriba de todo. Antes
  * de anunciar el servicio a desconocidos hay que cerrar los [A DEFINIR] que
- * quedaron marcados ahí (precio de lista, jurisdicción, retención y borrado).
+ * quedaron marcados ahí (jurisdicción, retención y borrado, entre otros).
  *
  * Están en PUBLICAS_INFORMATIVAS de src/proxy.ts, que es el grupo que además
  * no rebota a quien ya tiene sesión. Si alguien las saca de ahí, estos dos

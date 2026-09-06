@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { suscripciones, type Suscripcion } from "@/db/schema";
+import { MONEDA_DE_LISTA } from "./precio";
 
 /*
  * Estado de la suscripción y qué se puede hacer con ella.
@@ -56,7 +57,18 @@ export async function obtenerSuscripcion(hotelId: string): Promise<Suscripcion> 
   // unique sobre hotelId hace que el segundo no cree una fila duplicada.
   const [creada] = await db
     .insert(suscripciones)
-    .values({ hotelId, estado: "prueba", pruebaHasta })
+    /*
+     * La moneda va explícita aunque la columna tenga el mismo default.
+     *
+     * Que hoy coincidan es la razón por la que esto pasó desapercibido: el
+     * cobro salía en pesos porque `suscripciones.moneda` tiene
+     * default("ARS") y nadie la seteaba, no porque alguien lo hubiera
+     * decidido acá. Un día que se toque ese default —para un hotel de otro
+     * país, por ejemplo— cambiaría en silencio la moneda de todos los cobros
+     * nuevos. Escrito acá, el precio y su moneda salen los dos de
+     * src/lib/precio.ts y hay que cambiarlo a propósito.
+     */
+    .values({ hotelId, estado: "prueba", pruebaHasta, moneda: MONEDA_DE_LISTA })
     .onConflictDoNothing()
     .returning();
 

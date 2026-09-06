@@ -83,9 +83,9 @@ type Suscripcion = {
   moneda: string | null;
   /*
    * Precio vigente para quien todavía no se suscribió. Lo decide el servidor
-   * (lib/mercadopago.ts lo lee del entorno), NUNCA esta pantalla: si acá
-   * dijera "USD 30" y allá se cobrara otra cosa, el número que la persona ve
-   * antes de apretar no sería el que se le termina debitando.
+   * (lib/precio.ts, la misma fuente que usa la landing), NUNCA esta pantalla:
+   * si acá dijera un número y allá se cobrara otro, el que la persona ve antes
+   * de apretar no sería el que se le termina debitando.
    */
   precioMonto: number | null;
   precioMoneda: string | null;
@@ -313,10 +313,11 @@ function importe(monto: number | null, moneda: string | null): string | null {
  * Lo que cuesta activar hoy, según el servidor.
  *
  * No hay precio de lista escrito acá a mano. Lo hubo ("USD 30", copiado de la
- * landing) y era una promesa falsa: el servidor cobra lo que dice
- * MP_PRECIO_MENSUAL, con PRECIO_POR_DEFECTO = 25.000 en la moneda de la
- * suscripción si no está seteada. Una pantalla de cobro que inventa un número
- * cuando el servidor no lo mandó es exactamente cómo se genera un reclamo.
+ * landing) y era una promesa falsa: mientras tanto el servidor cobraba en
+ * pesos. Hoy el importe y la moneda salen los dos de lib/precio.ts, que es
+ * también de donde los lee la landing. Una pantalla de cobro que inventa un
+ * número cuando el servidor no lo mandó es exactamente cómo se genera un
+ * reclamo.
  */
 function precioTexto(s: Suscripcion): string | null {
   return importe(s.precioMonto, s.precioMoneda);

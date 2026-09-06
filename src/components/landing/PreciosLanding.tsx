@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { formatearMoneda } from "@/lib/moneda";
+import { precioDeLista } from "@/lib/precio";
 
 /*
  * Un solo plan, un solo precio. No hay niveles ni "consultar por volumen": eso
@@ -29,7 +31,20 @@ const INCLUIDO = [
   "Usuarios de recepción sin límite",
 ];
 
+/*
+ * Server component: el precio se lee del servidor, no está escrito acá.
+ *
+ * Tenía "USD 30" a mano mientras el servidor cobraba 25.000 pesos. Nadie mintió
+ * a propósito: son dos archivos distintos y nada obligaba a que coincidieran.
+ * Leyéndolo de src/lib/precio.ts no pueden volver a separarse.
+ *
+ * MP_PRECIO_MENSUAL se lee al construir, no en cada visita, así que cambiarla
+ * en Vercel exige un redeploy para que la landing muestre el número nuevo. Es
+ * el mismo comportamiento que el resto de las variables del proyecto.
+ */
 export function PreciosLanding() {
+  const precio = precioDeLista();
+
   return (
     <section id="precio" className="bg-surface py-20 lg:py-28 scroll-mt-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
@@ -46,12 +61,30 @@ export function PreciosLanding() {
               <p className="text-sm font-semibold text-primary-container mb-1">
                 Plan único, por hotel
               </p>
-              <div className="flex items-baseline gap-2">
-                <span className="text-5xl font-extrabold text-on-surface tracking-tight">
-                  USD 30
-                </span>
-                <span className="text-on-surface-variant font-medium">/ mes</span>
-              </div>
+              {/*
+               * Si MP_PRECIO_MENSUAL quedó mal cargada, precioDeLista()
+               * devuelve null y acá NO se muestra ningún número. Un precio
+               * inventado en la página pública es peor que no publicar
+               * precio: alguien se anota esperando pagar X y se le debita Y.
+               * Y tampoco se rompe la home por una variable mal puesta, que
+               * es lo que pasaría si esto tirara una excepción.
+               */}
+              {precio ? (
+                <div className="flex items-baseline gap-2">
+                  <span className="text-5xl font-extrabold text-on-surface tracking-tight">
+                    {formatearMoneda(precio.monto, precio.moneda)}
+                  </span>
+                  <span className="text-on-surface-variant font-medium">
+                    {precio.moneda} / mes
+                  </span>
+                </div>
+              ) : (
+                <div className="flex items-baseline gap-2">
+                  <span className="text-3xl font-extrabold text-on-surface tracking-tight">
+                    Consultanos
+                  </span>
+                </div>
+              )}
             </div>
 
             <Link
