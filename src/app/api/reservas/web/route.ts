@@ -5,7 +5,7 @@ import { clientes, habitaciones, reservas } from "@/db/schema";
 import { rutaPublica, ErrorApi } from "@/lib/api";
 import { registrarCambioReserva } from "@/lib/auditoria";
 import { buscarDisponibilidad } from "@/lib/disponibilidad";
-import { nochesEntre } from "@/lib/fechas";
+import { hoyEn, nochesEntre } from "@/lib/fechas";
 import { configHotel } from "@/lib/hotel";
 import { ipDe, registrarIntento } from "@/lib/rate-limit";
 import {
@@ -98,6 +98,30 @@ export const POST = rutaPublica(async (req) => {
     if (checkout <= checkin) {
       throw new ErrorApi(
         "La fecha de salida tiene que ser posterior a la de entrada",
+        400,
+      );
+    }
+
+    /*
+     * Nada de reservar para ayer.
+     *
+     * Este endpoint es PÚBLICO y sin sesión: la validación del formulario no
+     * cuenta como defensa, porque cualquiera puede pegarle directo. Sin esto se
+     * podían crear reservas con fecha pasada, que además de no tener sentido
+     * ensucian la ocupación y los reportes del hotel.
+     *
+     * Se compara contra HOY EN LA ZONA DEL HOTEL, no en la del servidor: en
+     * Vercel el servidor corre en UTC, así que a las 22:00 de Argentina ya es
+     * el día siguiente para él, y una reserva legítima para hoy se rechazaría.
+     * Las dos son cadenas YYYY-MM-DD, que ordenan igual alfabética que
+     * cronológicamente.
+     *
+     * El día de hoy SÍ se acepta: alguien reservando a las 11 de la noche para
+     * esa misma noche es justamente el caso que este canal viene a resolver.
+     */
+    if (datos.checkin < hoyEn(zonaHoraria)) {
+      throw new ErrorApi(
+        "La fecha de entrada ya pasó. Elegí una fecha de hoy en adelante.",
         400,
       );
     }
