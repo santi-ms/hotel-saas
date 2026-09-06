@@ -6,6 +6,7 @@ import { enviarCorreo, escaparHtml } from "@/lib/correo";
 import { verificarCron } from "@/lib/cron";
 import { partesEn } from "@/lib/fechas";
 import { conRegistro } from "@/lib/registro-cron";
+import { purgarIntentosViejos } from "@/lib/rate-limit";
 import {
   DIAS_GRACIA,
   olvidarAcceso,
@@ -185,9 +186,33 @@ export const GET = rutaPublica(async (req) => {
       // estado sin decírselo.
       avisos_sin_entregar: avisosSinEntregar,
       detalle,
+      /*
+       * La purga del rate limit viajaba en su propio cron.
+       *
+       * El plan Hobby de Vercel admite DOS crons por cuenta y había tres
+       * declarados, así que uno se iba a ignorar en silencio. Si el que
+       * quedaba afuera era éste, las pruebas no vencían nunca y nadie se
+       * enteraba: el peor de los tres para perder.
+       *
+       * Borrar filas viejas de `limites_intentos` es mantenimiento diario
+       * sin hora crítica, igual que mover los vencimientos, así que van
+       * juntos. Va al final y con su propio catch: una purga que falla no
+       * puede tapar el trabajo que sí importa.
+       */
+      intentos_purgados: await purgarSinRomper(),
     };
   });
 });
+
+/** La purga, sin dejar que un fallo suyo tumbe la corrida entera. */
+async function purgarSinRomper(): Promise<number | null> {
+  try {
+    return await purgarIntentosViejos();
+  } catch (error) {
+    console.error("[suscripciones] falló la purga de rate limit:", error);
+    return null;
+  }
+}
 
 /**
  * A dónde apunta el botón "activar la suscripción" de los correos.
