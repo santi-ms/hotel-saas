@@ -19,17 +19,15 @@
     "temprano y no en medio de un check-in. El de checkout corre después",
     "(14:00 UTC), que es cuando ya pasó la hora de salida de los huéspedes.",
     "",
-    "OJO: el plan Hobby permite 2 crons por cuenta. Con este son 3, así que",
-    "hace falta plan Pro o Vercel ignora el tercero — y si el que queda afuera",
-    "es éste, la prueba no vence nunca y nadie se entera."
+    "SON DOS Y NO TRES A PROPÓSITO: el plan Hobby admite dos crons por cuenta",
+    "y un tercero se ignora en silencio. La purga del rate limit, que antes",
+    "tenía el suyo, ahora va al final del cron de suscripciones: es",
+    "mantenimiento diario sin hora crítica y no justifica gastar el cupo. La",
+    "ruta /api/cron/purgar-intentos sigue existiendo para dispararla a mano."
   ],
   "regions": ["gru1"],
 
   "crons": [
-    {
-      "path": "/api/cron/purgar-intentos",
-      "schedule": "30 4 * * *"
-    },
     {
       "path": "/api/cron/checkout",
       "schedule": "0 14 * * *"

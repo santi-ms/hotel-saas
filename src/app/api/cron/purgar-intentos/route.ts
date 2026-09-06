@@ -4,8 +4,14 @@ import { purgarIntentosViejos } from "@/lib/rate-limit";
 import { conRegistro } from "@/lib/registro-cron";
 
 /**
- * Cron diario: borra las filas de rate limiting con más de un día.
- * Programado en vercel.json. Vercel lo invoca con GET.
+ * Borra las filas de rate limiting con más de un día.
+ *
+ * YA NO ESTÁ EN vercel.json: el plan Hobby admite dos crons por cuenta y el
+ * tercero se ignoraba en silencio. La purga pasó a correr al final del cron de
+ * suscripciones, que es el otro trabajo diario de mantenimiento.
+ *
+ * La ruta se mantiene para poder dispararla a mano, y para que vuelva a ser un
+ * cron propio el día que la cuenta pase a un plan con más cupo.
  *
  * `conRegistro` va DESPUÉS de verificarCron a propósito: una llamada sin el
  * secreto no tiene que dejar fila. Si no, cualquiera que conozca la URL puede
