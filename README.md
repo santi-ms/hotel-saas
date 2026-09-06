@@ -223,11 +223,10 @@ mañana en Argentina) para mover los estados y avisar por correo antes de que
 arranque el movimiento del día; checkout va a las 14:00, cuando ya pasó la
 hora de salida.
 
-**`regions: ["gru1"]` no se aplica en Hobby.** Está declarado porque la base
-vive en São Paulo y ejecutar ahí ahorra unos 115 ms por viaje —y una
-transacción de `withTenant` son cuatro—, pero elegir región es una función de
-plan Pro: en Hobby las funciones caen en Virginia y Vercel ignora la línea sin
-avisar. Queda escrito para que aplique solo el día que se cambie de plan.
+**`regions: ["gru1"]` sí se aplica**, verificado: el despliegue reporta
+`gru1`. Importa porque la base vive en São Paulo y ejecutar ahí ahorra unos
+115 ms por viaje — y una transacción de `withTenant` son cuatro. En Hobby se
+puede declarar una sola región; con varias, Vercel ignora la lista.
 
 **Nada de comentarios en `vercel.json`.** El esquema de Vercel rechaza
 propiedades que no conoce, incluida la convención `"//"`, y el despliegue falla
