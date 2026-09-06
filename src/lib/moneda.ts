@@ -49,6 +49,25 @@ export function formatearMoneda(valor: number | string | null | undefined, moned
   return formateador(moneda, 0).format(n);
 }
 
+/**
+ * 1500 → "1.500". El número con separadores y SIN símbolo.
+ *
+ * Para cuando no se sabe en qué moneda está el importe. Suena a detalle y no lo
+ * es: la página pública de reservas sigue funcionando si el endpoint que trae la
+ * configuración del hotel falla, y ahí caer en el símbolo de peso por defecto
+ * haría que un hotel brasileño muestre sus reales como "$ 1.500" — justo en el
+ * número contra el cual el huésped está por transferir. Sin símbolo el monto es
+ * ambiguo; con el símbolo equivocado es incorrecto, que es peor.
+ */
+export function formatearMontoNeutro(
+  valor: number | string | null | undefined,
+): string {
+  const n = Number(valor ?? 0);
+  return new Intl.NumberFormat("es-AR", {
+    maximumFractionDigits: 0,
+  }).format(Number.isNaN(n) ? 0 : n);
+}
+
 /** 1500.5 → "$ 1.500,50" (con decimales, para cálculos de vuelto). */
 export function formatearMonedaDecimal(valor: number | string | null | undefined, moneda = "ARS"): string {
   const n = Number(valor ?? 0);

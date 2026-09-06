@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { rutaBot, ErrorApi } from "@/lib/api";
 import { configHotel } from "@/lib/hotel";
+import { formatearYMD, hoyEn } from "@/lib/fechas";
 import {
   crearReservaDelBot,
   fechaDelBot,
@@ -100,6 +101,24 @@ export const POST = rutaBot(async ({ hotelId, req, tx }) => {
   if (checkout <= checkin) {
     throw new ErrorApi(
       "La fecha de egreso debe ser posterior a la fecha de ingreso",
+      400,
+    );
+  }
+
+  /*
+   * Nada de reservar para ayer. Mismo criterio que el formulario web.
+   *
+   * Acá pesa más que allá: del otro lado no hay un formulario con un
+   * calendario, hay alguien escribiendo una fecha por WhatsApp. "3/9" cuando ya
+   * pasó el 3 de septiembre es un error de tipeo frecuente, y sin esto la
+   * reserva se creaba igual y aparecía en el panel como algo que ya sucedió.
+   *
+   * La comparación se hace sobre la fecha ya interpretada en la zona del hotel,
+   * no sobre el texto que llegó: el bot acepta varios formatos de entrada.
+   */
+  if (formatearYMD(checkin, hotel.zonaHoraria) < hoyEn(hotel.zonaHoraria)) {
+    throw new ErrorApi(
+      "Esa fecha de ingreso ya pasó. Indicá una fecha de hoy en adelante.",
       400,
     );
   }
