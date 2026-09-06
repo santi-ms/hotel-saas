@@ -77,7 +77,7 @@ const ITEMS_DUEÑO: readonly ItemNav[] = [
 ];
 
 const CLASES_ITEM =
-  "w-full flex items-center gap-3 px-4 py-2.5 text-left transition-all duration-150 " +
+  "w-full flex items-center gap-3 px-4 h-[34px] shrink-0 text-left transition-all duration-150 " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400";
 const CLASES_ACTIVO = "bg-blue-600 text-white border-r-4 border-blue-400";
 const CLASES_INACTIVO = "text-slate-400 hover:text-white hover:bg-slate-800";
@@ -136,9 +136,9 @@ export default function Sidebar({
         abierto ? "translate-x-0" : "-translate-x-full"
       }`}
     >
-      <div className="flex flex-col h-full py-8 px-4">
+      <div className="flex flex-col h-full py-4 px-4">
         {/* Marca + cierre del cajón en mobile */}
-        <div className="flex items-center justify-between px-2 mb-10">
+        <div className="flex items-center justify-between px-2 mb-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 bg-primary-container flex items-center justify-center rounded-xl shadow-lg flex-shrink-0">
               <span className="text-white font-extrabold text-base tracking-tighter">
@@ -163,12 +163,29 @@ export default function Sidebar({
           </button>
         </div>
 
-        <nav className="flex-1 space-y-0.5 overflow-y-auto" aria-label="Secciones del sistema">
+        {/*
+         * La barra de desplazamiento es fina y del color del fondo, no está
+         * oculta. Con las 17 entradas del menú del dueño entra entera en una
+         * pantalla de 768 y no se ve ninguna barra; en pantallas más bajas
+         * aparece una barra fina y oscura.
+         *
+         * Ocultarla del todo era peor: los últimos ítems quedaban invisibles
+         * sin ninguna señal de que hubiera más abajo.
+         *
+         * Las reglas ::-webkit-scrollbar son para navegadores sin
+         * scrollbar-width. Donde las dos existen (Chrome actual) manda
+         * scrollbar-width y la barra sale de ~10px, no de los 4 del w-1.
+         */}
+        <nav className="flex-1 space-y-0.5 overflow-y-auto
+            [scrollbar-width:thin] [scrollbar-color:rgb(51_65_85)_transparent]
+            [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent
+            [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-700"
+          aria-label="Secciones del sistema">
           {cargando
             ? /* El menú de dueño y el de empleado son distintos: mostrar uno y
                  cambiarlo cuando llega la sesión haría saltar la navegación. */
               Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-3 px-4 py-2.5">
+                <div key={i} className="flex items-center gap-3 px-4 h-[34px]">
                   <div className="w-5 h-5 rounded bg-slate-800 animate-pulse" />
                   <div className="h-3 w-24 rounded bg-slate-800 animate-pulse" />
                 </div>
@@ -178,6 +195,11 @@ export default function Sidebar({
                 const activo = pathname === item.ruta;
                 const abreGrupo =
                   item.grupo === "cuenta" && items[i - 1]?.grupo !== "cuenta";
+                // El bloque de cuenta va más apretado y con el icono más
+                // chico: son pantallas que el dueño toca una vez al empezar
+                // y casi nunca más, y con 17 entradas el menú deja de
+                // entrar en una pantalla de portátil.
+                const deCuenta = item.grupo === "cuenta";
                 return (
                   <Link
                     key={item.ruta}
@@ -186,10 +208,14 @@ export default function Sidebar({
                     aria-current={activo ? "page" : undefined}
                     className={
                       `${CLASES_ITEM} ${activo ? CLASES_ACTIVO : CLASES_INACTIVO}` +
-                      (abreGrupo ? " mt-3 border-t border-slate-800/50 pt-4" : "")
+                      (deCuenta ? " text-[13px]" : "") +
+                      (abreGrupo ? " mt-2 border-t border-slate-800/50 pt-3" : "")
                     }
                   >
-                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    <span
+                      className={`material-symbols-outlined leading-none ${deCuenta ? "text-[18px]" : "text-[20px]"}`}
+                      aria-hidden="true"
+                    >
                       {item.icono}
                     </span>
                     <span>{item.etiqueta}</span>
