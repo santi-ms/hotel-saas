@@ -212,6 +212,28 @@ código. Ahora es por hotel, que es lo mínimo para vender fuera del país.
 Repositorio: `santi-ms/hotel-saas`. Proyecto de Vercel: `hotel-saas` en el
 equipo KodoLab, enlazado al repo, así que cada push a `main` despliega solo.
 
+**Los crons son dos y no tres a propósito.** El plan Hobby admite dos por
+cuenta y el tercero se ignora en silencio. La purga del rate limit, que antes
+tenía el suyo, corre al final del cron de suscripciones: es mantenimiento
+diario sin hora crítica y no justifica gastar el cupo. La ruta
+`/api/cron/purgar-intentos` sigue existiendo para dispararla a mano.
+
+Los horarios de `vercel.json` son UTC. Suscripciones va a las 12:00 (9 de la
+mañana en Argentina) para mover los estados y avisar por correo antes de que
+arranque el movimiento del día; checkout va a las 14:00, cuando ya pasó la
+hora de salida.
+
+**`regions: ["gru1"]` no se aplica en Hobby.** Está declarado porque la base
+vive en São Paulo y ejecutar ahí ahorra unos 115 ms por viaje —y una
+transacción de `withTenant` son cuatro—, pero elegir región es una función de
+plan Pro: en Hobby las funciones caen en Virginia y Vercel ignora la línea sin
+avisar. Queda escrito para que aplique solo el día que se cambie de plan.
+
+**Nada de comentarios en `vercel.json`.** El esquema de Vercel rechaza
+propiedades que no conoce, incluida la convención `"//"`, y el despliegue falla
+antes de compilar con `should NOT have additional property`. Lo que haya que
+explicar va acá.
+
 Después del primer despliegue con `DATABASE_URL` cargada, correr esto contra
 producción: es lo que confirma que el aislamiento entre hoteles quedó activo
 del otro lado, y sale con código 1 si no.

@@ -1,32 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-
-  "//": [
-    "regions: gru1 es San Pablo, que es donde está la base en Neon.",
-    "",
-    "Por defecto las funciones caen en Virginia (iad1) y cada consulta cruza",
-    "el continente dos veces. Una transacción de withTenant son cuatro viajes",
-    "(BEGIN, set_config, la consulta, COMMIT), así que a ~115 ms de ida y",
-    "vuelta el request arranca con medio segundo perdido antes de que Postgres",
-    "haga nada. Del otro lado del mostrador hay un huésped esperando.",
-    "",
-    "En el plan Hobby se puede declarar una sola región; con varias, Vercel",
-    "ignora la lista y usa la de por defecto.",
-    "",
-    "crons: los horarios son UTC. El de suscripciones va a las 12:00 UTC (9 de",
-    "la mañana en Argentina) a propósito: mueve los estados y avisa por correo",
-    "antes de que arranque el movimiento del día, así el dueño se entera",
-    "temprano y no en medio de un check-in. El de checkout corre después",
-    "(14:00 UTC), que es cuando ya pasó la hora de salida de los huéspedes.",
-    "",
-    "SON DOS Y NO TRES A PROPÓSITO: el plan Hobby admite dos crons por cuenta",
-    "y un tercero se ignora en silencio. La purga del rate limit, que antes",
-    "tenía el suyo, ahora va al final del cron de suscripciones: es",
-    "mantenimiento diario sin hora crítica y no justifica gastar el cupo. La",
-    "ruta /api/cron/purgar-intentos sigue existiendo para dispararla a mano."
-  ],
   "regions": ["gru1"],
-
   "crons": [
     {
       "path": "/api/cron/checkout",
