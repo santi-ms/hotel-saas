@@ -25,10 +25,21 @@ const PRECIO_POR_DEFECTO = 25_000;
 
 /**
  * Moneda del cobro. Hoy es una constante y no una variable de entorno a
- * propósito: la cuenta de Mercado Pago con la que se cobra es argentina, y un
- * preapproval en otra moneda lo rechaza la API del proveedor. Ponerla como
- * variable invitaría a cambiarla sola, sin cambiar la cuenta, y el error
- * aparecería recién cuando el primer hotel real apretara "pagar".
+ * propósito: la cuenta de Mercado Pago con la que se cobra es argentina, y
+ * ponerla como variable invitaría a cambiarla sola, sin cambiar la cuenta.
+ *
+ * OJO CON EL PORQUÉ, que acá decía de más. Se buscó en la referencia de
+ * POST /preapproval, en la de preapproval_plan y en la guía de medios de pago
+ * por país: la documentación de Mercado Pago NO dice qué monedas acepta una
+ * cuenta MLA. `currency_id` figura como "Identificador de moneda", sin enum ni
+ * restricción declarada. Que todos los ejemplos del portal .com.ar usen ARS es
+ * un indicio fuerte, no una confirmación.
+ *
+ * O sea: ARS está elegido porque es lo que se cobra y lo único documentado en
+ * ejemplos, no porque esté probado que el proveedor rechace lo demás. Si algún
+ * día hace falta otra moneda, la forma de saberlo es empírica —crear un
+ * preapproval de prueba con el token de sandbox y ver si la API lo acepta—, no
+ * confiar en este comentario.
  *
  * No confundir con `hoteles.moneda`, que es la moneda en la que el hotel le
  * cobra a SUS huéspedes. Son independientes: un hotel puede facturarle en
