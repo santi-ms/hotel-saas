@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DIAS_PRUEBA } from "@/lib/plan";
 import { ArrowRight, BedDouble, CalendarCheck, ShieldCheck } from "lucide-react";
 
 /*
@@ -38,7 +39,7 @@ export function Hero() {
               href="/registro"
               className="inline-flex items-center justify-center gap-2 bg-primary-container hover:bg-primary text-white font-bold py-3.5 px-7 rounded-xl transition-colors shadow-lg shadow-blue-900/30 text-sm"
             >
-              Empezar prueba gratis
+              Empezar prueba de {DIAS_PRUEBA} días
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
             <Link
@@ -51,8 +52,8 @@ export function Hero() {
 
           <div className="flex items-center gap-2 text-sm text-slate-400">
             <ShieldCheck className="w-4 h-4 text-blue-400 shrink-0" aria-hidden="true" />
-            Sin tarjeta de crédito. Los datos de tu hotel están separados de los de
-            cualquier otro.
+            Gratis y sin tarjeta de crédito. Los datos de tu hotel están separados
+            de los de cualquier otro.
           </div>
         </div>
 

@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { suscripciones, type Suscripcion } from "@/db/schema";
+import { DIAS_PRUEBA } from "./plan";
 import { MONEDA_DE_LISTA } from "./precio";
 
 /*
@@ -16,11 +17,12 @@ import { MONEDA_DE_LISTA } from "./precio";
  * tarjetas vencidas y no gente que se quiere ir.
  */
 
-/** Días de prueba para un hotel nuevo. */
-export const DIAS_PRUEBA = 30;
-
-/** Días que sigue escribiendo normal después de que rebota un cobro. */
-export const DIAS_GRACIA = 7;
+/*
+ * Los números viven en src/lib/plan.ts, que no importa nada, para que la
+ * landing y las preguntas frecuentes puedan anunciarlos sin arrastrar la base.
+ * Se re-exportan para no romper a quien ya los pedía acá (cron, webhook, tests).
+ */
+export { DIAS_PRUEBA, DIAS_GRACIA } from "./plan";
 
 export type EstadoSuscripcion = Suscripcion["estado"];
 
