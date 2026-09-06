@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { DIAS_PRUEBA } from "@/lib/plan";
 
 /*
  * Acordeón simple, sin librería: es la única interacción de esta sección y no
@@ -19,7 +20,7 @@ const PREGUNTAS = [
   {
     pregunta: "¿Hace falta tarjeta de crédito para probarlo?",
     respuesta:
-      "No. Te registrás con el nombre de tu hotel, tu nombre, tu email y una contraseña, y ya podés empezar a cargar habitaciones y reservas.",
+      `No. La prueba dura ${DIAS_PRUEBA} días y no se pide tarjeta para empezarla: te registrás con el nombre de tu hotel, tu nombre, tu email y una contraseña, y ya podés cargar habitaciones y reservas.`,
   },
   {
     pregunta: "¿Mis datos se mezclan con los de otro hotel?",

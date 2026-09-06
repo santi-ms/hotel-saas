@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DIAS_PRUEBA } from "@/lib/plan";
 import { EncabezadoLanding } from "@/components/landing/EncabezadoLanding";
 import { Hero } from "@/components/landing/Hero";
 import { Funcionalidades } from "@/components/landing/Funcionalidades";
@@ -25,8 +26,12 @@ import { PieLanding } from "@/components/landing/PieLanding";
 
 export const metadata: Metadata = {
   title: "Gestión Hotelera — Reservas, restobar y stock para tu hotel",
+  // "10 a 30 habitaciones" es el tamaño del hotel, no los días de prueba: son
+  // dos treintas distintos y por eso el segundo sale de la constante.
   description:
-    "Sistema de gestión para alojamientos de 10 a 30 habitaciones: reservas, restobar, stock, gastos, precios dinámicos y chatbot de WhatsApp. Probá gratis, sin tarjeta.",
+    "Sistema de gestión para alojamientos de 10 a 30 habitaciones: reservas, " +
+    "restobar, stock, gastos, precios dinámicos y chatbot de WhatsApp. " +
+    `Probalo ${DIAS_PRUEBA} días gratis, sin tarjeta.`,
 };
 
 export default function Inicio() {

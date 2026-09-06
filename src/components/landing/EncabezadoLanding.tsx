@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { DIAS_PRUEBA } from "@/lib/plan";
 import { Hotel, Menu, X } from "lucide-react";
 
 /*
@@ -57,7 +58,7 @@ export function EncabezadoLanding() {
             href="/registro"
             className="text-sm font-bold text-white bg-primary-container hover:bg-primary rounded-xl px-4 py-2.5 transition-colors shadow-sm"
           >
-            Probar gratis
+            Probar {DIAS_PRUEBA} días gratis
           </Link>
         </div>
 
@@ -95,7 +96,7 @@ export function EncabezadoLanding() {
               href="/registro"
               className="text-center text-sm font-bold text-white bg-primary-container rounded-xl py-2.5"
             >
-              Probar gratis
+              Probar {DIAS_PRUEBA} días gratis
             </Link>
           </div>
         </nav>

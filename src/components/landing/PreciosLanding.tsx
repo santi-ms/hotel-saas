@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { formatearMoneda } from "@/lib/moneda";
+import { DIAS_PRUEBA } from "@/lib/plan";
 import { precioDeLista } from "@/lib/precio";
 
 /*
@@ -91,7 +92,7 @@ export function PreciosLanding() {
               href="/registro"
               className="inline-flex items-center justify-center bg-primary-container hover:bg-primary text-white font-bold py-3.5 px-7 rounded-xl transition-colors shadow-lg shadow-blue-900/10 text-sm whitespace-nowrap"
             >
-              Empezar prueba gratis
+              Empezar prueba de {DIAS_PRUEBA} días
             </Link>
           </div>
 
@@ -105,7 +106,7 @@ export function PreciosLanding() {
           </ul>
 
           <p className="text-xs text-outline">
-            Probás gratis sin cargar tarjeta. Si seguís, se cobra por
+            Probás {DIAS_PRUEBA} días gratis, sin cargar tarjeta. Si seguís, se cobra por
             suscripción mensual, por hotel. Sin permanencia mínima: si no te
             sirve, nos escribís y damos de baja tu cuenta.
           </p>
