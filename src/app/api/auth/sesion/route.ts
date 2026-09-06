@@ -12,7 +12,6 @@ export const GET = rutaProtegida(async ({ sesion, tx, acceso }) => {
       id: hoteles.id,
       nombre: hoteles.nombre,
       slug: hoteles.slug,
-      plan: hoteles.plan,
       moneda: hoteles.moneda,
       zonaHoraria: hoteles.zonaHoraria,
     })

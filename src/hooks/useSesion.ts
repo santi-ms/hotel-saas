@@ -33,7 +33,6 @@ export type SesionCliente = {
     id: string;
     nombre: string;
     slug: string;
-    plan: string;
     moneda: string;
     zonaHoraria: string;
   };
