@@ -15,6 +15,7 @@ import {
   Wallet,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import Link from "next/link";
 import { Skeleton } from "@/components/Skeleton";
 import { useToast } from "@/components/Toast";
 import { api, mensajeDeError, ErrorApiCliente } from "@/lib/cliente-api";
@@ -37,7 +38,6 @@ import { formatearMoneda } from "@/lib/moneda";
 type Configuracion = {
   nombre: string;
   slug: string;
-  plan: string;
   zonaHoraria: string;
   moneda: string;
   extraMascotaPorNoche: number;
@@ -667,9 +667,23 @@ export default function PaginaConfiguracion() {
             que tu página web le pide disponibilidad al sistema. No se cambia desde
             acá: si cambiara, tu web dejaría de encontrar al hotel.
           </p>
+          {/*
+           * Acá se mostraba `hoteles.plan`, que es un enum trial/basico/pro.
+           * Dos cosas estaban mal: se vende un plan único, así que anunciar
+           * niveles contradecía la página de precios; y nadie escribía esa
+           * columna nunca, así que decía "trial" aunque el hotel viniera
+           * pagando hace un año. El estado que vale —prueba, activa, pago
+           * rebotado— lo mantienen el webhook y el cron, y se ve en
+           * /suscripcion.
+           */}
           <p>
-            <span className="font-medium text-slate-700">Plan:</span> {config.plan} —
-            se cambia desde la facturación, no desde esta pantalla.
+            <span className="font-medium text-slate-700">Plan:</span> único, por
+            hotel. No hay niveles ni funciones que se destraben pagando más. El
+            estado de tu suscripción y el importe se ven en{" "}
+            <Link href="/suscripcion" className="text-blue-600 hover:underline font-medium">
+              Suscripción
+            </Link>
+            .
           </p>
         </div>
       </Seccion>

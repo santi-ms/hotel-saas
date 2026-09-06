@@ -19,8 +19,10 @@ import { precioDeLista } from "@/lib/precio";
  * andando el día del alta.
  *
  * "Usuarios de recepción sin límite" sí es literal: POST /api/usuarios no tiene
- * ningún tope por hotel, y `hoteles.plan` (trial/basico/pro) no gatea nada hoy
- * — solo se lee en GET /api/auth/sesion para mostrarlo.
+ * ningún tope por hotel. La columna `hoteles.plan` (trial/basico/pro) sigue en
+ * el esquema pero ya no la lee ni la muestra nadie: no gateaba nada y nunca se
+ * escribía, así que decía "trial" para siempre. Queda para borrar en una
+ * migración; mientras tanto, que nadie construya encima.
  */
 const INCLUIDO = [
   "Reservas, calendario y señas",

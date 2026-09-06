@@ -25,17 +25,22 @@ import { rutaProtegida, ErrorApi } from "@/lib/api";
  *   - id y hotelId: se imponen desde la sesión, nunca se reciben.
  *   - slug: viaja en las direcciones públicas (el sitio del hotel pide
  *     disponibilidad con ?hotel=<slug>). Cambiarlo rompe integraciones vivas.
- *   - plan y activo: los mueve la facturación, no el cliente.
+ *   - activo: lo mueve la facturación, no el cliente.
+ *
+ * `hoteles.plan` (trial/basico/pro) NO se expone. Se vendía un plan único y
+ * esa columna no gateaba nada; peor todavía, nadie la escribía nunca, así que
+ * se quedaba en "trial" para siempre y un hotel que pagaba hacía un año veía
+ * "trial" en su pantalla de configuración. El estado que vale es el de la
+ * suscripción, que sí mantienen el webhook y el cron.
  *
  * Los datos de cobro son sensibles: no se loguean nunca, ni siquiera cuando la
  * escritura falla (ver el catch del PATCH).
  */
 
-/** Lo que ve y edita el dueño. `slug` y `plan` van de sólo lectura. */
+/** Lo que ve y edita el dueño. `slug` va de sólo lectura. */
 const columnasConfiguracion = {
   nombre: hoteles.nombre,
   slug: hoteles.slug,
-  plan: hoteles.plan,
   zonaHoraria: hoteles.zonaHoraria,
   moneda: hoteles.moneda,
   extraMascotaPorNoche: hoteles.extraMascotaPorNoche,
