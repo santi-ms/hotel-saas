@@ -22,7 +22,6 @@ import {
  */
 
 export const rolEnum = pgEnum("rol", ["dueño", "empleado"]);
-export const planEnum = pgEnum("plan", ["trial", "basico", "pro"]);
 export const estadoReservaEnum = pgEnum("estado_reserva", [
   "activa",
   "completada",
@@ -106,7 +105,6 @@ export const hoteles = pgTable(
     nombre: text("nombre").notNull(),
     // Identificador de URL: /h/hotelsantino
     slug: text("slug").notNull(),
-    plan: planEnum("plan").notNull().default("trial"),
     // Zona horaria por hotel: el original tenía America/Argentina/Buenos_Aires
     // hardcodeado, lo cual no sirve si vendés fuera del país.
     zonaHoraria: text("zona_horaria")
