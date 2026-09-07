@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, mensajeDeError } from "@/lib/cliente-api";
-
+import { MARCA } from "@/lib/marca";
 /*
  * Pantalla del enlace que llega por mail. No existía en el original: ahí no
  * había recuperación de contraseña.
@@ -106,7 +106,7 @@ export default function PaginaRestablecer() {
                 password
               </span>
             </div>
-            <span className="font-bold text-on-surface text-lg">Gestión Hotelera</span>
+            <span className="font-bold text-on-surface text-lg">{MARCA}</span>
           </div>
 
           {!listo ? (

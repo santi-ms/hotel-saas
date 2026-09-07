@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { ProveedorToast } from "@/components/Toast";
+import { MARCA } from "@/lib/marca";
 import "./globals.css";
-
 /*
  * Inter viene por next/font en vez de por un <link> a Google Fonts como en el
  * original: se auto-hospeda en el build, así que no hay request a un tercero ni
@@ -16,7 +16,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Gestión hotelera",
+  title: MARCA,
   description: "Reservas, pedidos, stock y finanzas para alojamientos",
 };
 

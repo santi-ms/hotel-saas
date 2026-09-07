@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { DIAS_PRUEBA } from "@/lib/plan";
 import { Hotel, Menu, X } from "lucide-react";
-
+import { MARCA } from "@/lib/marca";
 /*
  * Cabecera de la landing. Es la única pieza de esta pantalla con estado: el
  * menú de mobile se abre y se cierra a mano, así que no puede ser parte del
@@ -31,7 +31,7 @@ export function EncabezadoLanding() {
             <Hotel className="w-5 h-5 text-white" aria-hidden="true" />
           </div>
           <span className="font-extrabold text-on-surface tracking-tight">
-            Gestión Hotelera
+            {MARCA}
           </span>
         </Link>
 
