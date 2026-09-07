@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ArrowLeft, Hotel, TriangleAlert } from "lucide-react";
 import { formatearMoneda } from "@/lib/moneda";
 import { precioDeLista } from "@/lib/precio";
-
+
+import { MARCA } from "@/lib/marca";
 /*
  * Términos y condiciones — BORRADOR PARA REVISIÓN LEGAL.
  *
@@ -49,7 +50,7 @@ import { precioDeLista } from "@/lib/precio";
  */
 
 export const metadata: Metadata = {
-  title: "Términos y condiciones — Gestión Hotelera",
+  title: `Términos y condiciones — ${MARCA}`,
   description:
     "Condiciones de uso: prueba gratis, precio, qué pasa si no se paga y " +
     "cómo darse de baja.",
@@ -100,7 +101,7 @@ export default function Terminos() {
               <Hotel className="w-4 h-4 text-white" aria-hidden="true" />
             </div>
             <span className="font-extrabold text-on-surface tracking-tight">
-              Gestión Hotelera
+              {MARCA}
             </span>
           </Link>
           <Link
@@ -125,7 +126,7 @@ export default function Terminos() {
         <div className="mt-12 space-y-10">
           <Seccion id="servicio">
             <P>
-              Gestión Hotelera es un sistema web para administrar un
+              {MARCA} es un sistema web para administrar un
               alojamiento: reservas y calendario, señas y cobros, pedidos del
               restobar, stock, gastos, informes, un chatbot de WhatsApp que toma
               reservas y un buscador de disponibilidad para el sitio web del

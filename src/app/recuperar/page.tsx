@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { api, mensajeDeError } from "@/lib/cliente-api";
-
+import { MARCA } from "@/lib/marca";
 /*
  * Pedido de recuperación de contraseña. Hermana de /login: mismo diseño de
  * dos paneles, para que la persona no sienta que salió del sistema.
@@ -84,7 +84,7 @@ export default function PaginaRecuperar() {
                 lock_reset
               </span>
             </div>
-            <span className="font-bold text-on-surface text-lg">Gestión Hotelera</span>
+            <span className="font-bold text-on-surface text-lg">{MARCA}</span>
           </div>
 
           {enviado ? (

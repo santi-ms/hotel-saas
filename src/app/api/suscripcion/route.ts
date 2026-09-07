@@ -11,7 +11,7 @@ import {
   precioMensual,
 } from "@/lib/mercadopago";
 import { evaluarAcceso, obtenerSuscripcion } from "@/lib/suscripcion";
-
+import { MARCA } from "@/lib/marca";
 /*
  * La suscripción del hotel: cómo está y cómo se activa.
  *
@@ -169,7 +169,7 @@ export const POST = rutaProtegida(
 
     const preaprobacion = await crearPreaprobacion({
       hotelId: sesion.hotelId,
-      razon: `Gestión Hotelera — ${hotel.nombre}`,
+      razon: `${MARCA} — ${hotel.nombre}`,
       emailPagador: sesion.email,
       monto,
       moneda: s.moneda,

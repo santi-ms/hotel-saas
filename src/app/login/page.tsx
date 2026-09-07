@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, mensajeDeError, ErrorApiCliente } from "@/lib/cliente-api";
-
+import { MARCA } from "@/lib/marca";
 /*
  * Pantalla de ingreso. Port de src/Login.jsx.
  *
@@ -115,7 +115,7 @@ export default function PaginaLogin() {
             </span>
           </div>
           <h1 className="text-4xl font-extrabold text-white tracking-tight mb-3">
-            Gestión Hotelera
+            {MARCA}
           </h1>
           <p className="text-slate-400 text-lg mb-12">Todo el hotel en una pantalla</p>
 
@@ -154,7 +154,7 @@ export default function PaginaLogin() {
                 hotel
               </span>
             </div>
-            <span className="font-bold text-on-surface text-lg">Gestión Hotelera</span>
+            <span className="font-bold text-on-surface text-lg">{MARCA}</span>
           </div>
 
           <h2 className="text-2xl font-extrabold text-on-surface tracking-tight mb-1">

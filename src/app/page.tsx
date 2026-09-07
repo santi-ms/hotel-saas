@@ -8,7 +8,7 @@ import { PreciosLanding } from "@/components/landing/PreciosLanding";
 import { PreguntasFrecuentes } from "@/components/landing/PreguntasFrecuentes";
 import { CTAFinal } from "@/components/landing/CTAFinal";
 import { PieLanding } from "@/components/landing/PieLanding";
-
+import { MARCA } from "@/lib/marca";
 /*
  * Landing pública. Reemplaza el `redirect("/login")` que había acá: hasta
  * ahora quien llegaba al dominio sin sesión caía directo en un formulario de
@@ -25,7 +25,7 @@ import { PieLanding } from "@/components/landing/PieLanding";
  */
 
 export const metadata: Metadata = {
-  title: "Gestión Hotelera — Reservas, restobar y stock para tu hotel",
+  title: `${MARCA} — Reservas, restobar y stock para tu hotel`,
   // "10 a 30 habitaciones" es el tamaño del hotel, no los días de prueba: son
   // dos treintas distintos y por eso el segundo sale de la constante.
   description:

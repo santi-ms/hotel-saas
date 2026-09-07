@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Hotel, TriangleAlert } from "lucide-react";
-
+import { MARCA } from "@/lib/marca";
 /*
  * Política de privacidad — BORRADOR PARA REVISIÓN LEGAL.
  *
@@ -38,7 +38,7 @@ import { ArrowLeft, Hotel, TriangleAlert } from "lucide-react";
  */
 
 export const metadata: Metadata = {
-  title: "Privacidad — Gestión Hotelera",
+  title: `Privacidad — ${MARCA}`,
   description:
     "Qué datos guarda el sistema, quién responde por los datos de los " +
     "huéspedes y qué proveedores intervienen.",
@@ -82,7 +82,7 @@ export default function Privacidad() {
               <Hotel className="w-4 h-4 text-white" aria-hidden="true" />
             </div>
             <span className="font-extrabold text-on-surface tracking-tight">
-              Gestión Hotelera
+              {MARCA}
             </span>
           </Link>
           <Link
@@ -107,8 +107,8 @@ export default function Privacidad() {
         <div className="mt-12 space-y-10">
           <Seccion id="alcance">
             <P>
-              Esta política explica qué datos personales pasan por Gestión
-              Hotelera, para qué, quién los ve y quién responde por ellos.
+              Esta política explica qué datos personales pasan por {MARCA},
+              para qué, quién los ve y quién responde por ellos.
             </P>
             <P>Hay dos grupos de personas involucradas, y no es lo mismo:</P>
             <Lista>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Hotel, Mail } from "lucide-react";
-
+import { DESCRIPCION_CORTA, MARCA } from "@/lib/marca";
 /*
  * Pie de la landing.
  *
@@ -28,7 +28,7 @@ export function PieLanding() {
             <div className="w-8 h-8 bg-primary-container rounded-lg flex items-center justify-center">
               <Hotel className="w-4 h-4 text-white" aria-hidden="true" />
             </div>
-            <span className="font-extrabold text-white">Gestión Hotelera</span>
+            <span className="font-extrabold text-white">{MARCA}</span>
           </div>
           <p className="text-sm text-slate-400 max-w-xs leading-relaxed">
             Sistema de gestión para alojamientos turísticos chicos: reservas,
@@ -94,7 +94,7 @@ export function PieLanding() {
 
       <div className="border-t border-white/10">
         <p className="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-xs text-slate-500">
-          © {año} Gestión Hotelera · Sistema de gestión hotelera
+          © {año} {MARCA} · {DESCRIPCION_CORTA}
         </p>
       </div>
     </footer>
