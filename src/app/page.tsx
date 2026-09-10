@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { DIAS_PRUEBA } from "@/lib/plan";
 import { EncabezadoLanding } from "@/components/landing/EncabezadoLanding";
-import { Hero } from "@/components/landing/Hero";
-import { Funcionalidades } from "@/components/landing/Funcionalidades";
-import { ComoFunciona } from "@/components/landing/ComoFunciona";
+import { Apertura } from "@/components/landing/Apertura";
+import { Traduccion } from "@/components/landing/Traduccion";
 import { PreciosLanding } from "@/components/landing/PreciosLanding";
 import { PreguntasFrecuentes } from "@/components/landing/PreguntasFrecuentes";
 import { CTAFinal } from "@/components/landing/CTAFinal";
@@ -36,12 +35,11 @@ export const metadata: Metadata = {
 
 export default function Inicio() {
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="landing min-h-screen">
       <EncabezadoLanding />
       <main>
-        <Hero />
-        <Funcionalidades />
-        <ComoFunciona />
+        <Apertura />
+        <Traduccion />
         <PreciosLanding />
         <PreguntasFrecuentes />
         <CTAFinal />

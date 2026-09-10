@@ -48,11 +48,9 @@ export function PreguntasFrecuentes() {
   const [abierta, setAbierta] = useState<number | null>(0);
 
   return (
-    <section id="preguntas" className="bg-surface-container-low py-20 lg:py-28 scroll-mt-16">
+    <section id="preguntas" data-fondo="hondo" className="bg-[var(--sistema-hondo)] py-20 lg:py-28 scroll-mt-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-on-surface tracking-tight mb-10 text-center">
-          Preguntas frecuentes
-        </h2>
+        <h2 className="mano-titular mb-10 text-center">Preguntas frecuentes</h2>
 
         <div className="space-y-3">
           {PREGUNTAS.map((p, i) => {
@@ -60,7 +58,7 @@ export function PreguntasFrecuentes() {
             return (
               <div
                 key={p.pregunta}
-                className="bg-surface-container-lowest border border-outline-variant rounded-2xl overflow-hidden"
+                className="bg-[var(--sistema)] border border-[var(--linea)] rounded-2xl overflow-hidden"
               >
                 <button
                   type="button"
@@ -68,18 +66,18 @@ export function PreguntasFrecuentes() {
                   aria-expanded={estaAbierta}
                   className="w-full flex items-center justify-between gap-4 text-left px-5 py-4"
                 >
-                  <span className="font-semibold text-on-surface text-sm sm:text-base">
+                  <span className="font-semibold text-[var(--tinta)] text-sm sm:text-base">
                     {p.pregunta}
                   </span>
                   <ChevronDown
-                    className={`w-4 h-4 text-outline shrink-0 transition-transform ${
+                    className={`w-4 h-4 text-[var(--tinta-media)] shrink-0 transition-transform ${
                       estaAbierta ? "rotate-180" : ""
                     }`}
                     aria-hidden="true"
                   />
                 </button>
                 {estaAbierta && (
-                  <p className="px-5 pb-4 text-sm text-on-surface-variant leading-relaxed">
+                  <p className="px-5 pb-4 text-sm text-[var(--tinta-media)] leading-relaxed">
                     {p.respuesta}
                   </p>
                 )}

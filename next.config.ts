@@ -57,6 +57,7 @@ const nextConfig: NextConfig = {
   // conocidas de una versión puntual.
   poweredByHeader: false,
 
+
   async headers() {
     return [{ source: "/:path*", headers: cabecerasSeguridad }];
   },
