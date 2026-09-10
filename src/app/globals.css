@@ -144,3 +144,250 @@
     size: 80mm auto;
   }
 }
+
+
+
+/* ═══════════════════════════════════════════════════════════════════
+ * LA LANDING: EL CUADERNO Y EL SISTEMA
+ *
+ * Todo vive bajo `.landing` y NO toca el @theme de arriba, que lo comparten el
+ * login, la topbar y el sidebar. El panel lo mira una recepción ocho horas por
+ * día: la página de ventas no puede cambiarle la herramienta de trabajo a nadie.
+ *
+ * LA IDEA, PORQUE EL CSS NO SE ENTIENDE SIN ELLA
+ *
+ * Este producto nació reemplazando el cuaderno del mostrador. La página cuenta
+ * exactamente eso: arranca escrita a mano y se va convirtiendo en pantallas.
+ * Por eso hay DOS materiales, y la tensión entre los dos es el diseño:
+ *
+ *   EL PAPEL. Tibio, con renglones, escrito con birome. Es lo que el dueño
+ *   tiene hoy. No es decoración retro: es el problema, dibujado.
+ *
+ *   EL SISTEMA. Blanco limpio, tipografía de pantalla, números alineados. Es
+ *   lo que se vende. Aparece siempre AL LADO del renglón que reemplaza.
+ *
+ * El papel es tibio a propósito, y sé que un fondo crema es el default de
+ * cualquier landing hecha con IA. Acá no es un default: es literal. Si sacás el
+ * papel, la página deja de contar nada. La prueba es que el blanco del sistema
+ * está al lado para que se note la diferencia de material.
+ *
+ * REGLA DE CONTRASTE: el ámbar (L 0.79) es relleno y trazo, nunca texto sobre
+ * claro. Para texto hay --tinta-ambar.
+ * ═══════════════════════════════════════════════════════════════════ */
+
+.landing {
+  /* El papel del cuaderno */
+  --papel: oklch(0.966 0.014 88);
+  --papel-renglon: oklch(0.83 0.03 88);
+  --birome: oklch(0.33 0.062 264);
+  --birome-suave: oklch(0.44 0.05 264);
+
+  /* El sistema */
+  --sistema: oklch(1 0 0);
+  --sistema-hondo: oklch(0.972 0.0015 250);
+  --linea: oklch(0.9 0.003 250);
+  --tinta: oklch(0.23 0.02 262);
+  --tinta-media: oklch(0.46 0.02 262);
+
+  /*
+   * Los acentos. Son cuatro y no uno: con un solo color la página se apaga,
+   * y el subrayado a mano pide variedad —nadie remarca un cuaderno entero con
+   * la misma birome—. Todos van al mismo nivel de saturación para que se lean
+   * como una familia y no como un semáforo.
+   *
+   * Los que empiezan con `tinta-` son las versiones oscuras, las únicas que se
+   * pueden usar como TEXTO sobre claro. Los claros son trazo y relleno.
+   */
+  --ambar: oklch(0.79 0.15 68);
+  --tinta-ambar: oklch(0.55 0.13 50);
+  --turquesa: oklch(0.76 0.14 185);
+  --tinta-turquesa: oklch(0.5 0.11 195);
+  --coral: oklch(0.72 0.16 22);
+  --tinta-coral: oklch(0.53 0.16 25);
+  --lapiz: oklch(0.68 0.15 255);
+  --tinta-lapiz: oklch(0.5 0.16 262);
+
+  /* Estados, para las pantallas. Color que informa, no que decora. */
+  --ok-fondo: oklch(0.94 0.05 160);
+  --ok-tinta: oklch(0.45 0.12 160);
+  --pendiente-fondo: oklch(0.95 0.06 80);
+  --pendiente-tinta: oklch(0.48 0.12 62);
+  --falta-fondo: oklch(0.95 0.045 25);
+  --falta-tinta: oklch(0.51 0.16 25);
+
+  /* El cierre */
+  --noche: oklch(0.21 0.03 262);
+  --sobre-noche: oklch(0.95 0.006 250);
+  --sobre-noche-media: oklch(0.77 0.012 250);
+
+  font-family: var(--font-cuerpo), ui-sans-serif, system-ui, sans-serif;
+  color: var(--tinta-media);
+  background: var(--sistema);
+}
+
+.landing :is(h1, h2, h3) {
+  color: var(--tinta);
+  text-wrap: balance;
+}
+
+.landing p {
+  text-wrap: pretty;
+}
+
+/* ─── Lo escrito a mano ─── */
+
+/*
+ * Caveat se lee más chica que una sans al mismo tamaño porque tiene la x baja.
+ * 1.15em la empareja. line-height apretado porque la fuente trae mucho aire.
+ */
+.landing .mano {
+  font-family: var(--font-mano), ui-serif, cursive;
+  color: var(--birome);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+
+.landing .mano-titular {
+  font-family: var(--font-mano), ui-serif, cursive;
+  color: var(--tinta);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0;
+  font-size: clamp(2.6rem, 6.5vw, 4.4rem);
+}
+
+/* La hoja: fondo tibio y renglones de verdad, uno por línea. */
+.landing .papel {
+  background: var(--papel);
+}
+
+/*
+ * La hoja rayada.
+ *
+ * Los renglones se dibujan con un degradado repetido porque tienen que ser
+ * CONTINUOS a lo ancho de la sección, no un borde por línea de texto. Sin
+ * renglones visibles el fondo tibio se lee como "blanco sucio" y el concepto
+ * del cuaderno no llega: había que verlo para darse cuenta.
+ *
+ * 34px es el interlineado de un cuaderno rayado común (Rivadavia son 8mm).
+ */
+.landing .rayado {
+  background-color: var(--papel);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 33px,
+    var(--papel-renglon) 33px,
+    var(--papel-renglon) 34.5px
+  );
+}
+
+.landing .renglon {
+  border-bottom: 1px solid var(--papel-renglon);
+}
+
+/* ─── Superficies ─── */
+
+.landing .hondo {
+  background: var(--sistema-hondo);
+}
+
+.landing .noche {
+  background: var(--noche);
+  color: var(--sobre-noche-media);
+}
+
+.landing .noche :is(h1, h2, h3) {
+  color: var(--sobre-noche);
+}
+
+.landing .noche .mano-titular {
+  color: var(--sobre-noche);
+}
+
+/* ─── Motion ───
+ *
+ * El contenido arranca VISIBLE y la animación lo mejora. Nunca al revés: si se
+ * gatea la visibilidad con una transición, en una pestaña en segundo plano o en
+ * un render sin cabeza no corre nunca y la sección se publica en blanco.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes subir {
+    from {
+      opacity: 0;
+      transform: translateY(1.25rem);
+    }
+  }
+
+  @keyframes entrar-lateral {
+    from {
+      opacity: 0;
+      transform: translateX(var(--desde, -1.5rem));
+    }
+  }
+
+  @keyframes trazar {
+    from {
+      stroke-dashoffset: var(--largo);
+    }
+  }
+
+  /* Entrada al cargar, sólo para lo que ya está arriba de todo. */
+  .landing .aparece {
+    animation: subir 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  /*
+   * REVELADO AL ENTRAR EN PANTALLA
+   *
+   * Regla que no se negocia: el contenido está VISIBLE por defecto y la
+   * animación lo mejora. `.visto` la agrega un IntersectionObserver. Si el JS
+   * no corre —pestaña en segundo plano, render sin cabeza, un error arriba—
+   * la sección se ve igual, sólo que quieta. Gatear la visibilidad con una
+   * transición es cómo se publican páginas en blanco.
+   */
+  .landing .revelar.visto {
+    animation: subir 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .landing .revelar-lateral.visto {
+    animation: entrar-lateral 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  /* El trazo se dibuja recién cuando se lo mira. */
+  .landing .trazo path {
+    stroke-dasharray: var(--largo);
+    stroke-dashoffset: var(--largo);
+  }
+
+  .landing .visto .trazo path,
+  .landing .trazo.visto path {
+    animation: trazar 0.8s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    animation-delay: 0.2s;
+  }
+}
+
+/*
+ * Sin motion: el trazo se dibuja entero y quieto. Nunca queda a medias.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .landing .trazo path {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Levantar la pantalla al pasar por encima: dice "esto es tocable". */
+@media (prefers-reduced-motion: no-preference) {
+  .landing .alzar {
+    transition:
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .landing .alzar:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px -14px rgb(20 25 40 / 0.26);
+  }
+}

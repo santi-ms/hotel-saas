@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Caveat, Inter, Onest } from "next/font/google";
 import { ProveedorToast } from "@/components/Toast";
 import { MARCA } from "@/lib/marca";
 import "./globals.css";
@@ -15,6 +15,36 @@ const inter = Inter({
   display: "swap",
 });
 
+/*
+ * Las dos de abajo son SOLO de la landing, y no tocan el panel.
+ *
+ * El panel sigue en Inter porque cambiarle la tipografía a alguien que mira esa
+ * pantalla ocho horas por día no es un rediseño, es una molestia.
+ *
+ * En la landing el contraste no lo hace una tipografía rara: lo hace la mezcla.
+ * Onest lleva títulos y cuerpo, tranquila y legible, y Caveat entra SOLO en dos
+ * o tres palabras por título, escritas a mano sobre la frase impresa. Es lo que
+ * separa una página que parece salida de una plantilla de una que parece
+ * escrita por alguien: no hace falta que la tipografía grite, hace falta que
+ * alguien la haya tocado.
+ *
+ * Caveat es de uso en la landing y nada más. Nunca en párrafos: manuscrita en
+ * texto corrido es ilegible.
+ */
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-mano",
+  display: "swap",
+});
+
+const onest = Onest({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-cuerpo",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: MARCA,
   description: "Reservas, pedidos, stock y finanzas para alojamientos",
@@ -26,7 +56,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className={`${inter.variable} h-full`}>
+    <html
+      lang="es"
+      className={`${inter.variable} ${caveat.variable} ${onest.variable} h-full`}
+    >
       <head>
         {/*
          * Material Symbols para los iconos de la navegación. next/font no

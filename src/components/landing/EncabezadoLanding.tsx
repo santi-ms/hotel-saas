@@ -24,13 +24,13 @@ export function EncabezadoLanding() {
   const [abierto, setAbierto] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-surface-container-lowest/90 backdrop-blur border-b border-outline-variant">
+    <header className="sticky top-0 z-50 bg-[var(--sistema)]/90 backdrop-blur border-b border-[var(--linea)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <div className="w-9 h-9 bg-primary-container rounded-xl flex items-center justify-center">
+          <div className="w-9 h-9 bg-[var(--noche)] rounded-xl flex items-center justify-center">
             <Hotel className="w-5 h-5 text-white" aria-hidden="true" />
           </div>
-          <span className="font-extrabold text-on-surface tracking-tight">
+          <span className="font-extrabold text-[var(--tinta)] tracking-tight">
             {MARCA}
           </span>
         </Link>
@@ -40,7 +40,7 @@ export function EncabezadoLanding() {
             <a
               key={e.href}
               href={e.href}
-              className="text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors"
+              className="text-sm font-medium text-[var(--tinta-media)] hover:text-[var(--tinta)] transition-colors"
             >
               {e.etiqueta}
             </a>
@@ -50,13 +50,13 @@ export function EncabezadoLanding() {
         <div className="hidden md:flex items-center gap-3">
           <Link
             href="/login"
-            className="text-sm font-semibold text-on-surface-variant hover:text-on-surface transition-colors px-3 py-2"
+            className="text-sm font-semibold text-[var(--tinta-media)] hover:text-[var(--tinta)] transition-colors px-3 py-2"
           >
             Ingresar
           </Link>
           <Link
             href="/registro"
-            className="text-sm font-bold text-white bg-primary-container hover:bg-primary rounded-xl px-4 py-2.5 transition-colors shadow-sm"
+            className="text-sm font-bold text-white bg-[var(--noche)] hover:opacity-90 rounded-xl px-4 py-2.5 transition-colors shadow-sm"
           >
             Probar {DIAS_PRUEBA} días gratis
           </Link>
@@ -67,34 +67,34 @@ export function EncabezadoLanding() {
           onClick={() => setAbierto((v) => !v)}
           aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
           aria-expanded={abierto}
-          className="md:hidden p-2 -mr-2 text-on-surface-variant"
+          className="md:hidden p-2 -mr-2 text-[var(--tinta-media)]"
         >
           {abierto ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
       </div>
 
       {abierto && (
-        <nav className="md:hidden border-t border-outline-variant bg-surface-container-lowest px-4 sm:px-6 py-4 flex flex-col gap-1">
+        <nav className="md:hidden border-t border-[var(--linea)] bg-[var(--sistema)] px-4 sm:px-6 py-4 flex flex-col gap-1">
           {ENLACES.map((e) => (
             <a
               key={e.href}
               href={e.href}
               onClick={() => setAbierto(false)}
-              className="py-2.5 text-sm font-medium text-on-surface-variant"
+              className="py-2.5 text-sm font-medium text-[var(--tinta-media)]"
             >
               {e.etiqueta}
             </a>
           ))}
-          <div className="flex flex-col gap-2 pt-3 mt-2 border-t border-outline-variant">
+          <div className="flex flex-col gap-2 pt-3 mt-2 border-t border-[var(--linea)]">
             <Link
               href="/login"
-              className="text-center text-sm font-semibold text-on-surface-variant py-2.5 rounded-xl border border-outline-variant"
+              className="text-center text-sm font-semibold text-[var(--tinta-media)] py-2.5 rounded-xl border border-[var(--linea)]"
             >
               Ingresar
             </Link>
             <Link
               href="/registro"
-              className="text-center text-sm font-bold text-white bg-primary-container rounded-xl py-2.5"
+              className="text-center text-sm font-bold text-white bg-[var(--noche)] rounded-xl py-2.5"
             >
               Probar {DIAS_PRUEBA} días gratis
             </Link>
