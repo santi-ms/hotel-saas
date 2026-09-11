@@ -33,6 +33,33 @@ type Dato = {
   esPlata?: boolean;
 };
 
+/*
+ * LAS LÍNEAS DE LA FICHA DEPENDEN DE CUÁNTAS COLUMNAS HAY, Y SON DOS LAYOUTS
+ * DISTINTOS: 2×2 en celular y 1×4 de lg para arriba.
+ *
+ * Esto estaba escrito como "borde derecho en todas menos la última", que es
+ * correcto para una sola fila de cuatro y está mal para dos filas de dos: en
+ * celular le pintaba un divisor al borde derecho de la pantalla (el segundo
+ * dato es último de SU fila, pero no del array). Por eso se calcula por índice
+ * en vez de por "es el último".
+ *
+ * Mismo motivo para el padding: la columna derecha necesita aire contra el
+ * divisor de la izquierda, y en celular esa columna son los índices 1 y 3, no
+ * "todos menos el primero".
+ */
+
+/** Divisor vertical: nunca en la última columna de su fila. */
+function bordeDerecho(i: number): string {
+  if (i % 2 === 0) return "border-r"; // izquierda en 2×2, y 1ª/3ª en 1×4
+  return i < 3 ? "lg:border-r" : ""; // el 2º sólo divide cuando hay cuatro
+}
+
+/** Aire contra el divisor de la izquierda, cuando hay uno. */
+function padIzquierdo(i: number): string {
+  if (i === 0) return ""; // pegado al margen en los dos layouts
+  return i % 2 === 1 ? "pl-6" : "lg:pl-6";
+}
+
 export function Apertura() {
   const precio = precioDeLista();
 
@@ -63,8 +90,16 @@ export function Apertura() {
   return (
     <section style={{ background: "var(--noche)" }}>
       <div className="max-w-[1180px] mx-auto px-6 sm:px-10 pt-14 lg:pt-16">
+        {/*
+          El pr-3 es por "hecho acá": Caveat es una cursiva que se sale de su
+          caja (la tilde y la cola del trazo pisan hacia afuera), y alrededor de
+          los 440px de ancho esa palabra cae justo al final del renglón, a 2px
+          del margen. Medido: se veía cortada contra el borde de la pantalla.
+          Doce píxeles alcanzan para el voladizo. De lg para arriba se saca,
+          porque ahí el titular tiene aire de sobra y el max-w define el corte.
+        */}
         <h1
-          className="font-bold text-[clamp(2.5rem,7vw,5.125rem)] leading-[0.98] tracking-[-0.04em] mb-7 max-w-[900px]"
+          className="font-bold text-[clamp(2.5rem,7vw,5.125rem)] leading-[0.98] tracking-[-0.04em] mb-7 max-w-[900px] pr-3 lg:pr-0"
           style={{ color: "var(--sobre-noche)" }}
         >
           Software de hotel para diez a treinta habitaciones.{" "}
@@ -85,18 +120,21 @@ export function Apertura() {
         </p>
 
         {/* Las cuatro preguntas, contestadas antes de pedir nada */}
-        <dl
-          className="grid grid-cols-2 lg:grid-cols-4"
-          style={{ borderTop: "1px solid var(--borde-noche)" }}
-        >
+        <dl className="grid grid-cols-2 lg:grid-cols-4 mb-10 border-t border-[var(--borde-noche)]">
           {DATOS.map((d, i) => (
             <div
               key={d.rotulo}
-              className="py-6 pb-7 pr-6 lg:pl-6 lg:first:pl-0"
-              style={{
-                borderRight:
-                  i < DATOS.length - 1 ? "1px solid var(--borde-noche)" : undefined,
-              }}
+              className={[
+                "py-6 pb-7 pr-6 border-[var(--borde-noche)]",
+                bordeDerecho(i),
+                padIzquierdo(i),
+                // En 2×2 la segunda fila arranca sola, sin nada que la separe
+                // de la primera: se le pone su propia línea arriba. En 1×4 no
+                // hay segunda fila, así que sobra.
+                i >= 2 ? "border-t lg:border-t-0" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
             >
               <dt
                 className="rotulo mb-1.5"
