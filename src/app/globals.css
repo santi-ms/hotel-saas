@@ -217,12 +217,19 @@
   background: var(--sistema);
 }
 
-.landing :is(h1, h2, h3) {
+/*
+ * El :not(.marco-panel *) deja afuera a la réplica del panel: adentro de ese
+ * marco los títulos llevan el color de su clase (text-white en la barra
+ * lateral, text-on-surface en el contenido), y esta regla, por ser de la hoja
+ * y no de @layer utilities, le gana a cualquier utilidad sin importar la
+ * especificidad. Excluirla es la única forma de que ahí manden las clases.
+ */
+.landing :is(h1, h2, h3):not(.marco-panel *) {
   color: var(--tinta);
   text-wrap: balance;
 }
 
-.landing p {
+.landing p:not(.marco-panel *) {
   text-wrap: pretty;
 }
 
@@ -242,6 +249,23 @@
   font-weight: 600;
   letter-spacing: 0.13em;
   text-transform: uppercase;
+}
+
+/*
+ * La réplica del panel embebida en la landing (replicas/MarcoPanel.tsx).
+ *
+ * Adentro de este marco mandan las reglas del PANEL, no las de la landing:
+ * Inter en vez de Onest, y el color base del panel, que los hijos heredan
+ * cuando no traen una clase de color. Los títulos NO se tocan acá: primero
+ * se probó un `color: inherit` para ganarle al --tinta de la landing, y el
+ * nombre del hotel —un h1 con text-white sobre la barra lateral— salió
+ * negro sobre negro, porque la regla también le ganaba a text-white. La
+ * solución está arriba, en la regla de la landing, que se excluye a sí misma
+ * del marco con :not(.marco-panel *).
+ */
+.landing .marco-panel {
+  font-family: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  color: var(--color-on-surface);
 }
 
 /* El número monoespaciado del índice y de los pasos. */

@@ -43,6 +43,8 @@ const TRAMO = 0.6;
  * geometría de tarjeta: la misma fracción de pantalla en celular y escritorio.
  */
 const DESCANSO = "18vh";
+/** Cuánto puede asomar una tarjeta por debajo del viewport sin perder el apilado. */
+const TOLERANCIA = 60;
 
 export function Apilado({ tarjetas }: { tarjetas: ReactNode[] }) {
   const refs = useRef<(HTMLDivElement | null)[]>([]);
@@ -74,7 +76,14 @@ export function Apilado({ tarjetas }: { tarjetas: ReactNode[] }) {
       // ejemplo), pegar las tarjetas dejaría el pie de cada una escondido
       // debajo del borde sin forma de verlo: la siguiente se le viene encima
       // antes. En ese caso no se pega nada y queda una lista común.
-      const entra = alto + TOPE + (nodos.length - 1) * ASOMA <= window.innerHeight;
+      //
+      // La TOLERANCIA: que asomen hasta 60px por debajo del borde no rompe
+      // nada —es el pie de la ventana del panel, que ya viene recortada, y
+      // la tarjeta se ve entera apenas la pila se retira—, y sin ella una
+      // notebook de 1366×768 con la barra del navegador (unos 680px útiles)
+      // perdía el apilado por veinte píxeles.
+      const alcanza = TOPE + (nodos.length - 1) * ASOMA;
+      const entra = alto + alcanza <= window.innerHeight + TOLERANCIA;
       for (const n of nodos) n.style.position = entra ? "" : "static";
     };
 

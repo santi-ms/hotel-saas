@@ -17,72 +17,23 @@ import { usePathname } from "next/navigation";
  * Los iconos son ligaduras de Material Symbols Outlined, no de lucide-react.
  * La fuente se carga en el layout raíz. Cambiar a lucide cambiaría el aspecto
  * de toda la navegación, así que no se toca.
+ *
+ * Las listas de items y las clases viven en ./navegacion-panel.ts, que es un
+ * módulo sin "use client": la réplica del panel de la landing las importa
+ * desde un server component. Ver el comentario de ese archivo.
  */
 
-export type RolUsuario = "dueño" | "empleado";
+import {
+  CLASES_ACTIVO,
+  CLASES_INACTIVO,
+  CLASES_ITEM,
+  ITEMS_DUEÑO,
+  ITEMS_EMPLEADO,
+  type RolUsuario,
+} from "./navegacion-panel";
 
-type ItemNav = {
-  etiqueta: string;
-  /** Ligadura de Material Symbols Outlined. */
-  icono: string;
-  ruta: string;
-  /**
-   * Marca el bloque de administración de la cuenta. El primer item que lo trae
-   * dibuja una separación arriba: son pantallas de otra naturaleza que las de
-   * operación diaria, y mezclarlas en la misma lista corrida hace que el dueño
-   * las tenga que buscar leyendo.
-   */
-  grupo?: "cuenta";
-};
+export type { RolUsuario } from "./navegacion-panel";
 
-const ITEMS_EMPLEADO: readonly ItemNav[] = [
-  { etiqueta: "Dashboard", icono: "dashboard", ruta: "/empleado" },
-  { etiqueta: "Reservas", icono: "calendar_today", ruta: "/reservas-dia" },
-  { etiqueta: "Pedidos", icono: "receipt_long", ruta: "/registrar-pedido" },
-  { etiqueta: "Ver Reservas", icono: "event_note", ruta: "/ver-reservas" },
-  { etiqueta: "Precios", icono: "sell", ruta: "/configuracion-precios" },
-  { etiqueta: "Stock", icono: "inventory_2", ruta: "/stock" },
-  { etiqueta: "Gastos", icono: "payments", ruta: "/registrar-gasto" },
-  { etiqueta: "Actividades", icono: "local_activity", ruta: "/actividades" },
-  // Cambiar la propia contraseña. Aplica a los dos roles, así que va en las dos
-  // listas: sin esta entrada a /mi-cuenta sólo se llega escribiendo la URL.
-  { etiqueta: "Mi cuenta", icono: "account_circle", ruta: "/mi-cuenta", grupo: "cuenta" },
-];
-
-/*
- * OJO CON EL ORDEN: el menú del dueño pone Ver Reservas ANTES que Pedidos, al
- * revés que el del empleado. No es un descuido del original: el dueño mira
- * reservas todo el día y el empleado carga consumos. Se respeta tal cual.
- */
-const ITEMS_DUEÑO: readonly ItemNav[] = [
-  { etiqueta: "Dashboard", icono: "dashboard", ruta: "/dueno" },
-  { etiqueta: "Analytics", icono: "bar_chart", ruta: "/analytics" },
-  { etiqueta: "Reservas", icono: "calendar_today", ruta: "/reservas-dia" },
-  { etiqueta: "Ver Reservas", icono: "event_note", ruta: "/ver-reservas" },
-  { etiqueta: "Pedidos", icono: "receipt_long", ruta: "/registrar-pedido" },
-  { etiqueta: "Ver Pedidos", icono: "local_cafe", ruta: "/ver-pedidos" },
-  { etiqueta: "Precios", icono: "sell", ruta: "/configuracion-precios" },
-  { etiqueta: "Stock", icono: "inventory_2", ruta: "/stock" },
-  { etiqueta: "Gastos", icono: "payments", ruta: "/registrar-gasto" },
-  { etiqueta: "Actividades", icono: "local_activity", ruta: "/actividades" },
-  { etiqueta: "Habitaciones", icono: "bed", ruta: "/agregar-habitacion" },
-  { etiqueta: "Clientes", icono: "people", ruta: "/registrar-cliente" },
-  // Administración de la cuenta, al final y después de una separación: son las
-  // pantallas que el dueño toca una vez al empezar y casi nunca más.
-  { etiqueta: "Usuarios", icono: "badge", ruta: "/usuarios", grupo: "cuenta" },
-  { etiqueta: "Chatbot", icono: "smart_toy", ruta: "/chatbot", grupo: "cuenta" },
-  { etiqueta: "Configuración", icono: "settings", ruta: "/configuracion", grupo: "cuenta" },
-  { etiqueta: "Suscripción", icono: "credit_card", ruta: "/suscripcion", grupo: "cuenta" },
-  { etiqueta: "Mi cuenta", icono: "account_circle", ruta: "/mi-cuenta", grupo: "cuenta" },
-];
-
-const CLASES_ITEM =
-  "w-full flex items-center gap-3 px-4 h-[34px] shrink-0 text-left transition-all duration-150 " +
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400";
-const CLASES_ACTIVO = "bg-blue-600 text-white border-r-4 border-blue-400";
-const CLASES_INACTIVO = "text-slate-400 hover:text-white hover:bg-slate-800";
-
-/** "Hotel Santino" → "HS". Reemplaza al "HS" hardcodeado del original. */
 function iniciales(nombre: string): string {
   const palabras = nombre.trim().split(/\s+/).filter(Boolean);
   if (palabras.length === 0) return "H";

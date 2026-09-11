@@ -1,280 +1,95 @@
 import type { ReactNode } from "react";
-import { formatearMoneda } from "@/lib/moneda";
+import { TITULOS } from "@/components/navegacion-panel";
 import { Apilado } from "./Apilado";
+import { MarcoPanel } from "./replicas/MarcoPanel";
+import { AccionesReservasDia, ReplicaReservasDia } from "./replicas/ReservasDia";
+import { AccionesRestobar, ReplicaRestobar } from "./replicas/Restobar";
+import { ReplicaPrecios } from "./replicas/Precios";
 
 /*
  * Las tres pantallas que se muestran, en vez de describirse. Van apiladas:
  * cada una se pega arriba y la siguiente le pasa por encima (ver Apilado.tsx).
  *
- * Son reconstrucciones de las pantallas reales con datos de ejemplo: la misma
- * información, las mismas columnas y el mismo vocabulario que usa el sistema.
- * No son capturas retocadas ni ilustraciones.
+ * LO QUE SE VE ES EL PANEL, NO UN DIBUJO DEL PANEL. Cada tarjeta embebe una
+ * réplica estática de la pantalla real (replicas/), armada copiando el JSX de
+ * la página del panel con sus mismas clases, sus mismos iconos y su mismo
+ * vocabulario, adentro del mismo shell (barra lateral con el menú real del
+ * dueño, barra superior con el título real). Se reemplazó el estado por datos
+ * de ejemplo y se sacó la lógica; nada más. Un dueño que ya usa el sistema
+ * tiene que reconocer su pantalla, no "algo parecido".
  *
- * EL TICKET VA EN MONOESPACIADA porque ES un ticket. Ese es el único lugar de
- * la página donde la monoespaciada significa algo: sale de una impresora
- * térmica de 80 mm y así se ve. Usarla en otro lado sería disfraz.
+ * Antes eran piezas de HTML escritas a mano —una tabla, un ticket— con el
+ * vocabulario del sistema pero sin su diseño. El dueño lo dijo con todas las
+ * letras: "les falta la parte del diseño, justamente". Tenía razón: mostrar
+ * el producto era el principio 1 de PRODUCT.md y esto no lo cumplía.
  *
- * EL STOCK BAJA SOLO: la segunda tarjeta muestra el efecto de la venta del
- * ticket sobre el inventario. Es la parte que un dueño no espera y la que más
- * le ahorra: vender y descontar es un solo movimiento.
+ * POR QUÉ RÉPLICAS Y NO CAPTURAS. Una captura hay que sacarla con un hotel
+ * cargado y una sesión abierta, se ve borrosa en celular salvo que se saquen
+ * dos por pantalla, y envejece con cada cambio del panel sin que nadie se
+ * entere. La réplica es código: se ve nítida en cualquier densidad, en
+ * celular muestra el panel como se ve en celular, y cuando cambia el menú o
+ * el título del panel cambia acá sola (importan las mismas constantes).
  *
- * LA TERCERA ES LA FÓRMULA DE VERDAD. La tabla de precio por ocupación sale
- * de src/lib/precios.ts: mínimo + (máximo − mínimo) × (1 − disponibilidad).
- * Con rango 60.000–90.000: vacío 60.000, mitad 75.000, al 80 % 84.000, lleno
- * 90.000. Si la fórmula cambia, esta tabla miente; por eso está anotado.
+ * LOS DATOS SON LOS MISMOS EN LAS TRES Y EN EL MUESTRARIO: María G. en la 4
+ * con seña, Carlos R. en la 9 pagado, Familia Sosa en la 12, el pedido de
+ * 18.400 de la 4, la doble de 60.000 a 90.000 que al 80 % de ocupación cobra
+ * 84.000 (la fórmula de src/lib/precios.ts). Es un hotel inventado pero
+ * consistente: el lector que cruza dos pantallas encuentra la misma historia.
  */
 
-type Fila = {
-  hab: string;
-  huesped: string;
-  total: number | null;
-  estado: "Seña" | "Pagado" | "Libre";
-};
-
-const RESERVAS: Fila[] = [
-  { hab: "4", huesped: "María G.", total: 186000, estado: "Seña" },
-  { hab: "9", huesped: "Carlos R.", total: 174000, estado: "Pagado" },
-  { hab: "12", huesped: "Familia Sosa", total: 248000, estado: "Seña" },
-  { hab: "5", huesped: "—", total: null, estado: "Libre" },
-];
-
-/* Seña = falta plata (ámbar). Pagado y Libre = nada que hacer (turquesa). */
-const COLOR_ESTADO: Record<Fila["estado"], string> = {
-  Seña: "var(--tinta-ambar)",
-  Pagado: "var(--tinta-turquesa)",
-  Libre: "var(--tinta-turquesa)",
-};
-
-const PRECIO_MINIMO = 60000;
-const PRECIO_MAXIMO = 90000;
-
-/** La misma cuenta que hace calcularPrecioDinamico(), con los mismos nombres. */
-function precioSegunOcupacion(ocupacion: number): number {
-  const disponibilidad = 1 - ocupacion;
-  return Math.round(
-    PRECIO_MINIMO + (PRECIO_MAXIMO - PRECIO_MINIMO) * (1 - disponibilidad),
-  );
-}
-
-const ESCALERA: { cuando: string; ocupacion: number }[] = [
-  { cuando: "Hotel vacío", ocupacion: 0 },
-  { cuando: "Mitad ocupado", ocupacion: 0.5 },
-  { cuando: "Al 80 %", ocupacion: 0.8 },
-  { cuando: "Lleno", ocupacion: 1 },
-];
-
-const CELDA_CABECERA =
-  "text-left py-2.5 px-3 text-[11px] font-semibold tracking-[0.06em] uppercase";
-
-const MARCO = {
-  border: "1px solid var(--linea-fuerte)",
-} as const;
-
-function TablaReservas() {
-  return (
-    <div className="rounded-lg overflow-hidden" style={MARCO}>
-      <table className="w-full border-collapse text-[13px]">
-        <thead>
-          <tr
-            style={{
-              background: "var(--gris)",
-              borderBottom: "1px solid var(--linea-fuerte)",
-              color: "var(--tinta-suave)",
-            }}
-          >
-            <th className={CELDA_CABECERA}>Hab.</th>
-            <th className={CELDA_CABECERA}>Huésped</th>
-            <th className={`${CELDA_CABECERA} text-right`}>Total</th>
-            <th className={`${CELDA_CABECERA} text-right`}>Estado</th>
-          </tr>
-        </thead>
-        <tbody style={{ color: "var(--tinta-fuerte)" }}>
-          {RESERVAS.map((r, i) => (
-            <tr
-              key={r.hab}
-              style={{
-                borderBottom:
-                  i < RESERVAS.length - 1 ? "1px solid var(--linea-tenue)" : undefined,
-              }}
-            >
-              <td className="py-2.5 px-3 font-bold">{r.hab}</td>
-              <td
-                className="py-2.5 px-3"
-                style={{ color: r.total === null ? "var(--tinta-suave)" : undefined }}
-              >
-                {r.huesped}
-              </td>
-              <td
-                className="py-2.5 px-3 text-right tabular-nums"
-                style={{ color: r.total === null ? "var(--tinta-suave)" : undefined }}
-              >
-                {r.total === null ? "—" : formatearMoneda(r.total)}
-              </td>
-              <td
-                className="py-2.5 px-3 text-right font-semibold"
-                style={{ color: COLOR_ESTADO[r.estado] }}
-              >
-                {r.estado}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function TicketYStock() {
-  return (
-    <div className="flex flex-col sm:flex-row gap-3.5">
-      {/* El ticket, tal como sale de la impresora */}
-      <div
-        className="flex-1 p-3.5 font-mono text-[12px] leading-[1.75] rounded"
-        style={{ ...MARCO, color: "var(--tinta-fuerte)" }}
-      >
-        <div
-          className="text-center font-bold pb-1.5 mb-1.5"
-          style={{ borderBottom: "1px dashed var(--tinta-suave)" }}
-        >
-          HOTEL LOS ÁLAMOS
-        </div>
-        <div className="flex justify-between">
-          <span>2 Milanesa</span>
-          <span>16.000</span>
-        </div>
-        <div className="flex justify-between">
-          <span>1 Agua 500</span>
-          <span>2.400</span>
-        </div>
-        <div
-          className="flex justify-between mt-1.5 pt-1.5 font-bold"
-          style={{ borderTop: "1px dashed var(--tinta-suave)" }}
-        >
-          <span>Hab. 4</span>
-          <span>18.400</span>
-        </div>
-      </div>
-
-      {/* Y lo que le pasó al stock */}
-      <div className="flex-1 p-3.5 rounded-lg" style={MARCO}>
-        <p
-          className="text-[11px] font-semibold tracking-[0.08em] uppercase mb-2.5"
-          style={{ color: "var(--tinta-suave)" }}
-        >
-          Stock tras la venta
-        </p>
-        {[
-          { que: "Milanesa", cuanto: "18 u.", bajo: false },
-          { que: "Agua 500", cuanto: "4 u. · mínimo", bajo: true },
-          { que: "Café molido", cuanto: "1 kg · mínimo", bajo: true },
-        ].map((s, i, todos) => (
-          <div
-            key={s.que}
-            className="flex justify-between text-[13px] py-1.5"
-            style={{
-              color: "var(--tinta-fuerte)",
-              borderBottom:
-                i < todos.length - 1 ? "1px solid var(--linea-tenue)" : undefined,
-            }}
-          >
-            <span>{s.que}</span>
-            <span
-              className="font-semibold"
-              style={{ color: s.bajo ? "var(--alerta)" : undefined }}
-            >
-              {s.cuanto}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function EscaleraDePrecio() {
-  return (
-    <div className="rounded-lg overflow-hidden" style={MARCO}>
-      <table className="w-full border-collapse text-[13px]">
-        <thead>
-          <tr
-            style={{
-              background: "var(--gris)",
-              borderBottom: "1px solid var(--linea-fuerte)",
-              color: "var(--tinta-suave)",
-            }}
-          >
-            <th className={CELDA_CABECERA}>Ocupación del hotel</th>
-            <th className={`${CELDA_CABECERA} text-right`}>Tarifa de la doble</th>
-          </tr>
-        </thead>
-        <tbody style={{ color: "var(--tinta-fuerte)" }}>
-          {ESCALERA.map((e, i) => (
-            <tr
-              key={e.cuando}
-              style={{
-                borderBottom:
-                  i < ESCALERA.length - 1 ? "1px solid var(--linea-tenue)" : undefined,
-              }}
-            >
-              <td className="py-2.5 px-3">{e.cuando}</td>
-              <td className="py-2.5 px-3 text-right tabular-nums font-semibold">
-                {formatearMoneda(precioSegunOcupacion(e.ocupacion))}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p
-        className="text-[12px] px-3 py-2"
-        style={{
-          color: "var(--tinta-suave)",
-          borderTop: "1px solid var(--linea-fuerte)",
-          background: "var(--gris)",
-        }}
-      >
-        Rango cargado por vos: {formatearMoneda(PRECIO_MINIMO)} a{" "}
-        {formatearMoneda(PRECIO_MAXIMO)}. El resto lo calcula el sistema.
-      </p>
-    </div>
-  );
-}
-
 type Pantalla = {
-  rotulo: string;
+  /** La ruta de la pantalla en el panel: de acá salen el título y el item activo. */
+  ruta: keyof typeof TITULOS & string;
+  numero: string;
   titulo: string;
   texto: string;
-  visual: ReactNode;
+  acciones?: ReactNode;
+  /** Ver MarcoPanel: desde qué altura de la pantalla arranca la ventana. */
+  desplazamiento?: number;
+  pantalla: ReactNode;
 };
 
 const PANTALLAS: Pantalla[] = [
   {
-    rotulo: "Pantalla 01 — Reservas del día",
+    ruta: "/reservas-dia",
+    numero: "01",
     titulo: "El estado del hotel en una sola vista",
     texto:
-      "Cada habitación con su huésped, sus fechas, su total y su saldo. Desde la misma tarjeta se cobra, se imprime el comprobante y se hace el checkout.",
-    visual: <TablaReservas />,
+      "Cada habitación con su huésped, sus fechas, su total y su seña. Desde la misma tarjeta se cobra, se imprime el comprobante y se hace el checkout.",
+    acciones: <AccionesReservasDia />,
+    pantalla: <ReplicaReservasDia />,
   },
   {
-    rotulo: "Pantalla 02 — Restobar",
+    ruta: "/registrar-pedido",
+    numero: "02",
     titulo: "El consumo entra a la cuenta, no a un papel",
     texto:
       "Pedido, ticket en la térmica de 80 mm y descuento de stock, en un solo movimiento. Al hacer el checkout ya está sumado a la estadía.",
-    visual: <TicketYStock />,
+    acciones: <AccionesRestobar />,
+    // Lo justo para que el "Total del Pedido: $ 18.400" entre en la ventana
+    // debajo de las dos líneas; sin esto se cortaba 24px antes.
+    desplazamiento: 40,
+    pantalla: <ReplicaRestobar />,
   },
   {
-    rotulo: "Pantalla 03 — Precios dinámicos",
+    ruta: "/configuracion-precios",
+    numero: "03",
     titulo: "La tarifa sube sola cuando el hotel se llena",
     texto:
       "Cargás un mínimo y un máximo por habitación. Con el hotel vacío cobra el mínimo; cuanto más lleno está, más se acerca al máximo. Vale para el mostrador, para la web y para el bot.",
-    visual: <EscaleraDePrecio />,
+    // La pantalla real tiene arriba el selector de fechas y recién después la
+    // tabla; lo que importa acá es la tabla con el precio calculado, así que
+    // la ventana arranca donde empieza "Habitaciones (20)".
+    desplazamiento: 280,
+    pantalla: <ReplicaPrecios />,
   },
 ];
 
 export function Pantallas() {
   const tarjetas = PANTALLAS.map((p) => (
     <article
-      key={p.rotulo}
-      className="rounded-2xl p-6 sm:p-8 lg:p-10 grid lg:grid-cols-2 gap-6 lg:gap-12 lg:items-center"
+      key={p.ruta}
+      className="rounded-2xl p-5 sm:p-7 lg:p-8"
       style={{
         background: "var(--sistema)",
         border: "1px solid var(--linea-fuerte)",
@@ -283,21 +98,37 @@ export function Pantallas() {
         boxShadow: "0 14px 34px -18px oklch(0.21 0.03 262 / 0.28)",
       }}
     >
-      <div>
-        <p className="rotulo mb-2.5" style={{ color: "var(--tinta-turquesa)" }}>
-          {p.rotulo}
-        </p>
-        <h2 className="text-[30px] leading-[1.15] font-bold tracking-[-0.03em] mb-3">
-          {p.titulo}
-        </h2>
+      {/*
+        El texto va ARRIBA del panel y no al costado: la réplica necesita el
+        ancho entero de la tarjeta para mostrar el panel de escritorio (barra
+        lateral incluida), que arranca a los 768px de contenedor. Partida en
+        dos columnas nunca llegaría.
+      */}
+      <div className="mb-5 lg:mb-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-10 lg:items-end">
+        <div>
+          <p className="rotulo mb-2" style={{ color: "var(--tinta-turquesa)" }}>
+            Pantalla {p.numero} — {TITULOS[p.ruta]}
+          </p>
+          <h2 className="text-[26px] lg:text-[28px] leading-[1.15] font-bold tracking-[-0.03em]">
+            {p.titulo}
+          </h2>
+        </div>
         <p
-          className="text-[15px] leading-[1.6] max-w-[420px]"
+          className="text-[15px] leading-[1.6] mt-3 lg:mt-0"
           style={{ color: "var(--tinta-media)" }}
         >
           {p.texto}
         </p>
       </div>
-      <div>{p.visual}</div>
+
+      <MarcoPanel
+        titulo={TITULOS[p.ruta]}
+        ruta={p.ruta}
+        acciones={p.acciones}
+        desplazamiento={p.desplazamiento}
+      >
+        {p.pantalla}
+      </MarcoPanel>
     </article>
   ));
 
