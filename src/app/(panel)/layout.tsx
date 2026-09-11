@@ -7,12 +7,13 @@ import Sidebar from "@/components/Sidebar";
 import AvisoSuscripcion from "@/components/AvisoSuscripcion";
 import { ContextoPanel, ID_ACCIONES_TOPBAR } from "@/components/CabeceraPanel";
 import { useSesion } from "@/hooks/useSesion";
+import { TITULOS } from "@/components/navegacion-panel";
 
 /*
  * Shell del panel. Port de components/Layout/AppLayout.jsx.
  *
- * El título de la barra sale de la ruta (mapa TITULOS) en vez de llegar por
- * prop como en el original: así se resuelve en el mismo render que el resto del
+ * El título de la barra sale de la ruta (mapa TITULOS, en navegacion-panel.ts
+ * junto con los items del menú) en vez de llegar por prop como en el original: así se resuelve en el mismo render que el resto del
  * shell y no hay un parpadeo con el título vacío. Una pantalla con título
  * dinámico lo pisa con useTituloPanel(); los controles de la barra los inyecta
  * con <AccionesTopbar> (los dos en @/components/CabeceraPanel).
@@ -22,26 +23,6 @@ import { useSesion } from "@/hooks/useSesion";
  * eso lo hace src/proxy.ts en el edge, antes de que esto se renderice.
  */
 
-const TITULOS: Record<string, string> = {
-  "/dueno": "Panel Ejecutivo",
-  "/empleado": "Dashboard",
-  "/reservas-dia": "Reservas del Día",
-  "/ver-reservas": "Ver Reservas",
-  "/registrar-pedido": "Registrar Pedido",
-  "/ver-pedidos": "Ver Pedidos",
-  "/configuracion-precios": "Lista de Precios",
-  "/stock": "Control de Stock",
-  "/dashboard-stock": "Dashboard de Stock",
-  "/registrar-gasto": "Registrar Gasto",
-  "/registrar-cliente": "Clientes",
-  "/actividades": "Actividades",
-  "/agregar-habitacion": "Habitaciones",
-  "/analytics": "Analytics",
-  "/usuarios": "Usuarios",
-  "/chatbot": "Chatbot de WhatsApp",
-  "/configuracion": "Configuración del Hotel",
-  "/suscripcion": "Suscripción",
-};
 
 export default function LayoutPanel({ children }: { children: ReactNode }) {
   const pathname = usePathname();
