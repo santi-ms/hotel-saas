@@ -207,6 +207,24 @@ export function AccionesRestobar() {
 
 /* ─────────── PANTALLA ─────────── */
 
+/**
+ * El cuadro violeta del total, tal cual lo dibuja el formulario.
+ *
+ * Exportado como pieza suelta para el muestrario de la landing: "Total del
+ * Pedido: $ 18.400" es la línea que cierra la historia del pedido de la 4, y
+ * sola, en ese violeta, ya se reconoce como el restobar.
+ */
+export function TotalDelPedido({ className = "" }: { className?: string }) {
+  return (
+    <div className={`${className} bg-purple-50 border border-purple-200 rounded-xl p-4`.trim()}>
+      <div className="flex justify-between items-center gap-4">
+        <span className="text-lg font-semibold text-purple-800">Total del Pedido:</span>
+        <span className="text-2xl font-bold text-purple-700">{dinero(TOTAL)}</span>
+      </div>
+    </div>
+  );
+}
+
 export function ReplicaRestobar() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
@@ -310,12 +328,7 @@ export function ReplicaRestobar() {
             ))}
           </div>
 
-          <div className="mt-6 bg-purple-50 border border-purple-200 rounded-xl p-4">
-            <div className="flex justify-between items-center gap-4">
-              <span className="text-lg font-semibold text-purple-800">Total del Pedido:</span>
-              <span className="text-2xl font-bold text-purple-700">{dinero(TOTAL)}</span>
-            </div>
-          </div>
+          <TotalDelPedido className="mt-6" />
         </div>
 
         <div className="grid grid-cols-1 @3xl:grid-cols-2 gap-6 mb-6">

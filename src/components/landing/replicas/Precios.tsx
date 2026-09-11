@@ -97,6 +97,71 @@ function plural(cantidad: number, singular: string, varios: string): string {
 const CLASE_CAMPO =
   "w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent";
 
+/**
+ * La fila de una habitación, apilada, para el muestrario de la landing.
+ *
+ * Son las tres celdas reales de la tabla —nombre con su pill de tipo, el
+ * precio calculado con la flecha y la leyenda, y el rango con su barra—
+ * puestas una debajo de la otra en vez de en fila, porque en 268px de ancho
+ * la fila no entra. Las clases de cada celda son las de la tabla; lo único
+ * que cambia es que no hay <tr> alrededor.
+ */
+export function PiezaPrecio() {
+  const hab = HABITACIONES[0]; // la 4, la doble de 60.000 a 90.000
+  const precioActual = precioDinamico(hab.precioMinimo, hab.precioMaximo);
+  const posicion =
+    ((precioActual - hab.precioMinimo) / (hab.precioMaximo - hab.precioMinimo)) * 100;
+
+  return (
+    <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+      <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Home className="w-5 h-5 text-orange-500" aria-hidden="true" />
+          <span className="font-medium text-slate-900">Habitación {hab.numero}</span>
+        </div>
+        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 capitalize">
+          {hab.tipo}
+        </span>
+      </div>
+
+      <div className="px-6 py-4 border-b border-slate-200">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-sm font-medium text-slate-700">Precio ARS</span>
+          <div className="flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-red-500" aria-label="Por encima del mínimo" />
+            <span className="text-lg font-bold text-green-600">
+              {formatearMoneda(precioActual, MONEDA)}
+            </span>
+          </div>
+        </div>
+        <p className="text-xs text-slate-500 mt-1 text-right">Precio dinámico calculado</p>
+      </div>
+
+      <div className="px-6 py-4">
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <span className="font-medium text-slate-700">Rango</span>
+          <div className="text-slate-700">
+            <span className="text-green-600">{formatearMoneda(hab.precioMinimo, MONEDA)}</span>
+            <span className="mx-2 text-slate-400">-</span>
+            <span className="text-red-600">{formatearMoneda(hab.precioMaximo, MONEDA)}</span>
+          </div>
+        </div>
+        <div
+          className="relative w-full bg-slate-200 rounded-full h-2 mt-2"
+          title={`El precio vigente está al ${Math.round(posicion)}% del rango`}
+        >
+          <div className="bg-gradient-to-r from-green-500 to-red-500 h-2 w-full rounded-full" />
+          <span
+            className="absolute top-1/2 w-1 h-4 -translate-y-1/2 -translate-x-1/2 rounded-full bg-slate-800 ring-2 ring-white"
+            style={{ left: `${posicion}%` }}
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ReplicaPrecios() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
