@@ -1,89 +1,82 @@
-"use client";
-
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
 import { DIAS_PRUEBA } from "@/lib/plan";
 
 /*
- * Acordeón simple, sin librería: es la única interacción de esta sección y no
- * justifica sumar una dependencia. Las respuestas contestan las dudas reales
- * de alguien que nunca usó un sistema de gestión, no objeciones de venta
- * inventadas.
+ * Preguntas frecuentes, sin acordeón.
+ *
+ * El acordeón que había antes escondía las respuestas detrás de un click cada
+ * una. Acá están todas abiertas, en dos columnas: alguien que está evaluando
+ * comprar quiere barrer las seis en diez segundos, no abrirlas de a una. Y de
+ * paso desaparece un componente de cliente que no hacía falta.
+ *
+ * Las respuestas contestan dudas reales de alguien que nunca usó un sistema de
+ * gestión, no objeciones de venta inventadas. Cada una es verificable contra el
+ * código: el aislamiento por hotel es RLS en la base (ver
+ * drizzle/siempre/aislamiento.sql), los roles son dos y los impone
+ * POST /api/usuarios, y la baja no tiene permanencia mínima.
  */
 
-const PREGUNTAS = [
+const PREGUNTAS: { p: string; r: string }[] = [
   {
-    pregunta: "¿Necesito instalar algo?",
-    respuesta:
-      "No. Es un sistema web: entrás desde el navegador de la computadora de recepción o desde el celular, con tu email y tu contraseña.",
+    p: "¿Necesito instalar algo?",
+    r: "No. Entrás desde el navegador de la computadora de recepción o desde el celular, con tu email y tu contraseña.",
   },
   {
-    pregunta: "¿Hace falta tarjeta de crédito para probarlo?",
-    respuesta:
-      `No. La prueba dura ${DIAS_PRUEBA} días y no se pide tarjeta para empezarla: te registrás con el nombre de tu hotel, tu nombre, tu email y una contraseña, y ya podés cargar habitaciones y reservas.`,
+    p: "¿Hace falta tarjeta para probarlo?",
+    r: `No. La prueba dura ${DIAS_PRUEBA} días y no se pide tarjeta: te registrás y ya podés cargar habitaciones y reservas.`,
   },
   {
-    pregunta: "¿Mis datos se mezclan con los de otro hotel?",
-    respuesta:
-      "No. Cada hotel tiene sus reservas, clientes, pedidos y movimientos completamente separados a nivel de base de datos, no solo a nivel de pantalla.",
+    p: "¿Mis datos se mezclan con los de otro hotel?",
+    r: "No. Cada hotel tiene sus reservas, clientes, pedidos y movimientos separados a nivel de base de datos, no solo de pantalla.",
   },
   {
-    pregunta: "¿Puedo darle acceso a la recepción sin que vea la parte financiera?",
-    respuesta:
-      "Sí. Vos, como dueño, creás los usuarios de tu recepción. Ellos ven lo que necesitan para atender: reservas, pedidos y stock. Los números del negocio los ves solo vos.",
+    p: "¿Puedo darle acceso a recepción sin que vea la plata?",
+    r: "Sí. Vos creás los usuarios de tu recepción: ven reservas, pedidos y stock. Los números del negocio los ves solo vos.",
   },
   {
-    pregunta: "¿Sirve para un hotel de mi tamaño?",
-    respuesta:
-      "Está pensado para alojamientos de 10 a 30 habitaciones: hostels, hoteles boutique, cabañas y complejos de turismo chicos. No es un sistema armado para cadenas.",
+    p: "¿Sirve para un hotel de mi tamaño?",
+    r: "Está pensado para 10 a 30 habitaciones: hostels, hoteles boutique, cabañas y complejos chicos. No es un sistema para cadenas.",
   },
   {
-    pregunta: "¿Qué pasa si quiero dar de baja la cuenta?",
-    respuesta:
-      "No hay permanencia mínima. Nos escribís y damos de baja tu suscripción.",
+    p: "¿Y si quiero dar de baja la cuenta?",
+    r: "No hay permanencia mínima. Nos escribís y damos de baja la suscripción.",
   },
-] as const;
+];
 
 export function PreguntasFrecuentes() {
-  const [abierta, setAbierta] = useState<number | null>(0);
-
   return (
-    <section id="preguntas" data-fondo="hondo" className="bg-[var(--sistema-hondo)] py-20 lg:py-28 scroll-mt-16">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        <h2 className="mano-titular mb-10 text-center">Preguntas frecuentes</h2>
+    <section
+      id="preguntas"
+      className="scroll-mt-4"
+      style={{ background: "var(--sistema)" }}
+    >
+      <div className="max-w-[1180px] mx-auto px-6 sm:px-10 py-14">
+        <div className="grid lg:grid-cols-[240px_1fr] gap-8 lg:gap-12">
+          <h2 className="text-[26px] leading-[1.15] font-bold tracking-[-0.03em]">
+            Preguntas frecuentes
+          </h2>
 
-        <div className="space-y-3">
-          {PREGUNTAS.map((p, i) => {
-            const estaAbierta = abierta === i;
-            return (
+          <dl>
+            {PREGUNTAS.map((q) => (
               <div
-                key={p.pregunta}
-                className="bg-[var(--sistema)] border border-[var(--linea)] rounded-2xl overflow-hidden"
+                key={q.p}
+                className="grid md:grid-cols-[300px_1fr] gap-2 md:gap-8 py-4"
+                style={{ borderTop: "1px solid var(--linea)" }}
               >
-                <button
-                  type="button"
-                  onClick={() => setAbierta(estaAbierta ? null : i)}
-                  aria-expanded={estaAbierta}
-                  className="w-full flex items-center justify-between gap-4 text-left px-5 py-4"
+                <dt
+                  className="text-[15px] font-semibold"
+                  style={{ color: "var(--tinta)" }}
                 >
-                  <span className="font-semibold text-[var(--tinta)] text-sm sm:text-base">
-                    {p.pregunta}
-                  </span>
-                  <ChevronDown
-                    className={`w-4 h-4 text-[var(--tinta-media)] shrink-0 transition-transform ${
-                      estaAbierta ? "rotate-180" : ""
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-                {estaAbierta && (
-                  <p className="px-5 pb-4 text-sm text-[var(--tinta-media)] leading-relaxed">
-                    {p.respuesta}
-                  </p>
-                )}
+                  {q.p}
+                </dt>
+                <dd
+                  className="text-sm leading-[1.6]"
+                  style={{ color: "var(--tinta-media)" }}
+                >
+                  {q.r}
+                </dd>
               </div>
-            );
-          })}
+            ))}
+          </dl>
         </div>
       </div>
     </section>
