@@ -29,6 +29,7 @@ export function EncabezadoLanding() {
 
   return (
     <header
+      className="entra"
       style={{
         background: "var(--noche)",
         borderBottom: "1px solid var(--borde-noche-suave)",

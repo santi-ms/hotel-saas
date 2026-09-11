@@ -261,4 +261,41 @@
       border-color 0.2s ease-out,
       opacity 0.2s ease-out;
   }
+
+  /*
+   * La entrada del hero: cada bloque aparece de a uno, de abajo hacia arriba,
+   * con el retraso que le pone su --retraso. Corre UNA vez al cargar y nada
+   * más; no está atada al scroll. Es CSS puro a propósito: sin JavaScript, sin
+   * observers, y si el navegador no anima, el contenido está igual.
+   *
+   * `both` es lo que hace el escalonado: antes de que arranque su retraso el
+   * bloque ya está en el estado inicial (invisible), no en el final.
+   */
+  .landing .entra {
+    animation: landing-entrar 0.7s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+    animation-delay: var(--retraso, 0s);
+  }
+
+  @keyframes landing-entrar {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/*
+ * Muestrario: dos filas de fragmentos del sistema que se deslizan con el
+ * scroll. Cada fila está triplicada y arranca mostrando la copia del medio,
+ * así el desplazamiento —que nunca llega a un tercio del ancho— no deja
+ * huecos en ninguna punta. --dx lo pone el componente; sin JavaScript, o con
+ * "reducir movimiento", queda en cero y las filas se ven quietas.
+ */
+.landing .muestrario-fila {
+  transform: translateX(calc(-33.333% + var(--dx, 0px)));
+  will-change: transform;
 }

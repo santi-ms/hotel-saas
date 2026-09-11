@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { DIAS_PRUEBA } from "@/lib/plan";
 import { precioDeLista } from "@/lib/precio";
@@ -60,6 +61,16 @@ function padIzquierdo(i: number): string {
   return i % 2 === 1 ? "pl-6" : "lg:pl-6";
 }
 
+/*
+ * La entrada escalonada (clase .entra en globals.css). El orden de los
+ * retrasos es el orden de lectura: primero el titular, después la bajada,
+ * después la ficha y al final los botones. Medio segundo entre el primero y el
+ * último; más que eso y el lector espera en vez de leer.
+ */
+function retraso(segundos: number): CSSProperties {
+  return { "--retraso": `${segundos}s` } as CSSProperties;
+}
+
 export function Apertura() {
   const precio = precioDeLista();
 
@@ -99,8 +110,8 @@ export function Apertura() {
           porque ahí el titular tiene aire de sobra y el max-w define el corte.
         */}
         <h1
-          className="font-bold text-[clamp(2.5rem,7vw,5.125rem)] leading-[0.98] tracking-[-0.04em] mb-7 max-w-[900px] pr-3 lg:pr-0"
-          style={{ color: "var(--sobre-noche)" }}
+          className="entra font-bold text-[clamp(2.5rem,7vw,5.125rem)] leading-[0.98] tracking-[-0.04em] mb-7 max-w-[900px] pr-3 lg:pr-0"
+          style={{ color: "var(--sobre-noche)", ...retraso(0.05) }}
         >
           Software de hotel para diez a treinta habitaciones.{" "}
           <span
@@ -112,15 +123,18 @@ export function Apertura() {
         </h1>
 
         <p
-          className="text-[19px] leading-[1.55] mb-11 max-w-[620px]"
-          style={{ color: "var(--sobre-noche-alta)" }}
+          className="entra text-[19px] leading-[1.55] mb-11 max-w-[620px]"
+          style={{ color: "var(--sobre-noche-alta)", ...retraso(0.2) }}
         >
           Reservas, señas, restobar, stock y gastos en un solo sistema. Alta por
           tu cuenta, sin implementación ni visita comercial.
         </p>
 
         {/* Las cuatro preguntas, contestadas antes de pedir nada */}
-        <dl className="grid grid-cols-2 lg:grid-cols-4 mb-10 border-t border-[var(--borde-noche)]">
+        <dl
+          className="entra grid grid-cols-2 lg:grid-cols-4 mb-10 border-t border-[var(--borde-noche)]"
+          style={retraso(0.35)}
+        >
           {DATOS.map((d, i) => (
             <div
               key={d.rotulo}
@@ -160,7 +174,10 @@ export function Apertura() {
           ))}
         </dl>
 
-        <div className="flex flex-col sm:flex-row gap-3 pb-14">
+        <div
+          className="entra flex flex-col sm:flex-row gap-3 pb-14"
+          style={retraso(0.5)}
+        >
           <Link
             href="/registro"
             className="inline-flex items-center justify-center font-bold text-[15px] px-[26px] py-[15px] rounded-lg"

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DIAS_PRUEBA } from "@/lib/plan";
 import { EncabezadoLanding } from "@/components/landing/EncabezadoLanding";
 import { Apertura } from "@/components/landing/Apertura";
+import { Muestrario } from "@/components/landing/Muestrario";
 import { Pantallas } from "@/components/landing/Pantallas";
 import { Indice } from "@/components/landing/Indice";
 import { Alta } from "@/components/landing/Alta";
@@ -21,8 +22,11 @@ import { MARCA } from "@/lib/marca";
  * ve esta misma página (puede volver a su panel por /login, que sí lo manda
  * directo).
  *
- * Server component sin estado propio: el único pedazo con interacción es el
- * menú de mobile de EncabezadoLanding, que ya trae su "use client".
+ * Server component sin estado propio. Los pedazos con "use client" son el
+ * menú de mobile de EncabezadoLanding y los dos efectos atados al scroll:
+ * Muestrario (las filas que se deslizan) y Apilado (las tarjetas de
+ * Pantallas). Ninguno de los dos carga una librería de animación: son un
+ * listener de scroll pasivo y un requestAnimationFrame cada uno.
  */
 
 export const metadata: Metadata = {
@@ -41,6 +45,7 @@ export default function Inicio() {
       <EncabezadoLanding />
       <main>
         <Apertura />
+        <Muestrario />
         <Pantallas />
         <Indice />
         <Alta />
