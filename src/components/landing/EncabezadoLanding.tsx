@@ -2,105 +2,133 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Menu, X } from "lucide-react";
 import { DIAS_PRUEBA } from "@/lib/plan";
-import { Hotel, Menu, X } from "lucide-react";
 import { MARCA } from "@/lib/marca";
+
 /*
- * Cabecera de la landing. Es la única pieza de esta pantalla con estado: el
- * menú de mobile se abre y se cierra a mano, así que no puede ser parte del
- * server component de la página.
+ * Barra superior, sobre la noche.
  *
- * Los links de sección (#funciones, #precio, #preguntas) son anclas simples:
- * no hace falta scroll-spy ni nada más fino para una sola pantalla de venta.
+ * No es sticky a propósito. La página entera es una ficha técnica: entra en
+ * pocas pantallas y el precio está arriba de todo, así que una barra que
+ * persigue al lector todo el scroll le roba altura sin darle nada. Si algún día
+ * la página se alarga, esa decisión se revisa.
+ *
+ * El "— gestión hotelera" al lado de la marca no es decorativo: alguien que
+ * cae de una búsqueda tiene que saber qué es esto antes de leer el titular.
  */
 
-const ENLACES = [
-  { href: "#funciones", etiqueta: "Funciones" },
-  { href: "#precio", etiqueta: "Precio" },
-  { href: "#preguntas", etiqueta: "Preguntas frecuentes" },
-] as const;
+const SECCIONES = [
+  { texto: "Funciones", href: "#funciones" },
+  { texto: "Precio", href: "#precio" },
+  { texto: "Preguntas", href: "#preguntas" },
+];
 
 export function EncabezadoLanding() {
   const [abierto, setAbierto] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-[var(--sistema)]/90 backdrop-blur border-b border-[var(--linea)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <div className="w-9 h-9 bg-[var(--noche)] rounded-xl flex items-center justify-center">
-            <Hotel className="w-5 h-5 text-white" aria-hidden="true" />
-          </div>
-          <span className="font-extrabold text-[var(--tinta)] tracking-tight">
-            {MARCA}
+    <header
+      style={{
+        background: "var(--noche)",
+        borderBottom: "1px solid var(--borde-noche-suave)",
+      }}
+    >
+      <div className="max-w-[1180px] mx-auto px-6 sm:px-10 h-[60px] flex items-center justify-between gap-6">
+        <Link href="/" className="shrink-0">
+          <span
+            className="text-base font-bold tracking-[-0.02em]"
+            style={{ color: "var(--sobre-noche)" }}
+          >
+            {MARCA}{" "}
+            <span
+              className="font-normal"
+              style={{ color: "var(--sobre-noche-tenue)" }}
+            >
+              — gestión hotelera
+            </span>
           </span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-8">
-          {ENLACES.map((e) => (
+        <nav className="hidden md:flex items-center gap-6 text-[13px] font-medium">
+          {SECCIONES.map((s) => (
             <a
-              key={e.href}
-              href={e.href}
-              className="text-sm font-medium text-[var(--tinta-media)] hover:text-[var(--tinta)] transition-colors"
+              key={s.href}
+              href={s.href}
+              style={{ color: "var(--nav-noche)" }}
+              className="hover:text-white"
             >
-              {e.etiqueta}
+              {s.texto}
             </a>
           ))}
-        </nav>
-
-        <div className="hidden md:flex items-center gap-3">
           <Link
             href="/login"
-            className="text-sm font-semibold text-[var(--tinta-media)] hover:text-[var(--tinta)] transition-colors px-3 py-2"
+            style={{ color: "var(--nav-noche)" }}
+            className="hover:text-white"
           >
             Ingresar
           </Link>
           <Link
             href="/registro"
-            className="text-sm font-bold text-white bg-[var(--noche)] hover:opacity-90 rounded-xl px-4 py-2.5 transition-colors shadow-sm"
+            className="font-bold"
+            style={{ color: "var(--turquesa)" }}
           >
-            Probar {DIAS_PRUEBA} días gratis
+            Probar {DIAS_PRUEBA} días →
           </Link>
-        </div>
+        </nav>
 
         <button
           type="button"
+          className="md:hidden p-1.5 rounded-lg"
+          style={{ color: "var(--nav-noche)" }}
           onClick={() => setAbierto((v) => !v)}
-          aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
           aria-expanded={abierto}
-          className="md:hidden p-2 -mr-2 text-[var(--tinta-media)]"
+          aria-controls="menu-landing"
+          aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
         >
-          {abierto ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {abierto ? (
+            <X className="w-5 h-5" aria-hidden="true" />
+          ) : (
+            <Menu className="w-5 h-5" aria-hidden="true" />
+          )}
         </button>
       </div>
 
-      {abierto && (
-        <nav className="md:hidden border-t border-[var(--linea)] bg-[var(--sistema)] px-4 sm:px-6 py-4 flex flex-col gap-1">
-          {ENLACES.map((e) => (
+      {abierto ? (
+        <nav
+          id="menu-landing"
+          className="md:hidden px-6 pb-5 flex flex-col gap-1 text-[15px]"
+          style={{ borderTop: "1px solid var(--borde-noche-suave)" }}
+        >
+          {SECCIONES.map((s) => (
             <a
-              key={e.href}
-              href={e.href}
+              key={s.href}
+              href={s.href}
+              className="py-2.5"
+              style={{ color: "var(--nav-noche)" }}
               onClick={() => setAbierto(false)}
-              className="py-2.5 text-sm font-medium text-[var(--tinta-media)]"
             >
-              {e.etiqueta}
+              {s.texto}
             </a>
           ))}
-          <div className="flex flex-col gap-2 pt-3 mt-2 border-t border-[var(--linea)]">
-            <Link
-              href="/login"
-              className="text-center text-sm font-semibold text-[var(--tinta-media)] py-2.5 rounded-xl border border-[var(--linea)]"
-            >
-              Ingresar
-            </Link>
-            <Link
-              href="/registro"
-              className="text-center text-sm font-bold text-white bg-[var(--noche)] rounded-xl py-2.5"
-            >
-              Probar {DIAS_PRUEBA} días gratis
-            </Link>
-          </div>
+          <Link
+            href="/login"
+            className="py-2.5"
+            style={{ color: "var(--nav-noche)" }}
+            onClick={() => setAbierto(false)}
+          >
+            Ingresar
+          </Link>
+          <Link
+            href="/registro"
+            className="py-2.5 font-bold"
+            style={{ color: "var(--turquesa)" }}
+            onClick={() => setAbierto(false)}
+          >
+            Probar {DIAS_PRUEBA} días →
+          </Link>
         </nav>
-      )}
+      ) : null}
     </header>
   );
 }

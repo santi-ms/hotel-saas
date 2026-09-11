@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { DIAS_PRUEBA } from "@/lib/plan";
 import { EncabezadoLanding } from "@/components/landing/EncabezadoLanding";
 import { Apertura } from "@/components/landing/Apertura";
-import { Traduccion } from "@/components/landing/Traduccion";
+import { Pantallas } from "@/components/landing/Pantallas";
+import { Indice } from "@/components/landing/Indice";
+import { Alta } from "@/components/landing/Alta";
 import { PreciosLanding } from "@/components/landing/PreciosLanding";
 import { PreguntasFrecuentes } from "@/components/landing/PreguntasFrecuentes";
 import { CTAFinal } from "@/components/landing/CTAFinal";
@@ -39,7 +41,9 @@ export default function Inicio() {
       <EncabezadoLanding />
       <main>
         <Apertura />
-        <Traduccion />
+        <Pantallas />
+        <Indice />
+        <Alta />
         <PreciosLanding />
         <PreguntasFrecuentes />
         <CTAFinal />
