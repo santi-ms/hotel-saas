@@ -76,9 +76,9 @@ function Fila({
   refFila: RefObject<HTMLDivElement | null>;
 }) {
   return (
-    <div ref={refFila} className="muestrario-fila flex gap-4 w-max">
+    <div ref={refFila} className="muestrario-fila flex items-start gap-4 w-max">
       {[0, 1, 2].map((copia) => (
-        <div key={copia} className="flex gap-4">
+        <div key={copia} className="flex items-start gap-4">
           {piezas.map((p, i) => (
             <PiezaPanel key={i} pantalla={p.pantalla} ancho={p.ancho}>
               {p.nodo}
