@@ -41,7 +41,6 @@ const TABLAS_DOMINIO = [
   "actividades",
   "stock",
   "movimientos_stock",
-  "chat_sessions",
   // Guarda el nombre del huésped y los montos anteriores de cada reserva. Que
   // sea "solo auditoría" no la hace menos sensible.
   "auditoria_reservas",
