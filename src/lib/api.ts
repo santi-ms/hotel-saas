@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ZodError } from "zod";
 import { ErrorAuth, requerirSesion, requerirDueño, type Sesion } from "./auth";
-import { resolverHotelPorClave } from "./claves-api";
 import { accesoDelHotel, type Acceso } from "./suscripcion";
 import { reportarError, type ContextoError } from "./observar";
 import { withTenant, type TenantDb } from "@/db";
@@ -108,53 +107,6 @@ export function rutaPublica(
       return manejarError(error, {
         ruta: new URL(req.url).pathname,
         metodo: req.method,
-      });
-    }
-  };
-}
-
-export type ContextoBot = {
-  req: NextRequest;
-  hotelId: string;
-  tx: TenantDb;
-};
-
-/**
- * Para los endpoints del chatbot, que no tienen sesión de usuario.
- *
- * Los llama n8n / Evolution API con una clave de API en el header
- * `X-Clave-Api` (o `Authorization: Bearer hs_...`). La clave se traduce a un
- * hotel y recién ahí se abre la transacción con el tenant fijado.
- *
- * No usar `rutaPublica` para esto: esa NO fija tenant, así que cualquier
- * consulta de dominio adentro devolvería cero filas por RLS — y las escrituras
- * fallarían. Estos endpoints escriben en `clientes` y `reservas`.
- */
-export function rutaBot(handler: (ctx: ContextoBot) => Promise<unknown>) {
-  return async (req: NextRequest): Promise<NextResponse> => {
-    let hotelParaLog: string | null = null;
-
-    try {
-      const cabecera = req.headers.get("authorization");
-      const clave =
-        req.headers.get("x-clave-api") ??
-        (cabecera?.startsWith("Bearer ") ? cabecera.slice(7) : null);
-
-      const hotelId = await resolverHotelPorClave(clave);
-      if (!hotelId) throw new ErrorApi("Clave de API inválida", 401);
-      hotelParaLog = hotelId;
-
-      const resultado = await withTenant(hotelId, (tx) =>
-        Promise.resolve(handler({ req, hotelId, tx })),
-      );
-
-      if (resultado instanceof NextResponse) return resultado;
-      return NextResponse.json(resultado ?? { ok: true });
-    } catch (error) {
-      return manejarError(error, {
-        ruta: new URL(req.url).pathname,
-        metodo: req.method,
-        hotelId: hotelParaLog ?? undefined,
       });
     }
   };

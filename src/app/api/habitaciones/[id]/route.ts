@@ -1,6 +1,6 @@
 import { eq, or, sql } from "drizzle-orm";
 import { z } from "zod";
-import { chatSessions, habitaciones, pedidos, reservas } from "@/db/schema";
+import { habitaciones, pedidos, reservas } from "@/db/schema";
 import { rutaProtegida, ErrorApi } from "@/lib/api";
 import { HabitacionEditada } from "../esquemas";
 
@@ -69,9 +69,8 @@ export const DELETE = rutaProtegida<{ id: string }>(
      * había foreign keys: las reservas quedaban apuntando a un id inexistente
      * y cualquier pantalla que hiciera lookup por habitación se rompía.
      *
-     * Acá reservas.habitacionId, pedidos.habitacionId y
-     * chat_sessions.habitacionId referencian habitaciones sin onDelete, así
-     * que Postgres rechaza el borrado. Portarlo literal daría un 500 "Error
+     * Acá reservas.habitacionId y pedidos.habitacionId referencian
+     * habitaciones sin onDelete, así que Postgres rechaza el borrado. Portarlo literal daría un 500 "Error
      * interno" inútil para el operador. Se cuenta antes y se devuelve 409 con
      * el motivo concreto.
      *
@@ -83,16 +82,15 @@ export const DELETE = rutaProtegida<{ id: string }>(
      * escribe las columnas que van adentro de un sql`` SIN prefijo de tabla
      * (buildSelection, isSingleTable), así que `${habitaciones.id}` salía como
      * `"id"` pelado y Postgres lo resolvía contra la tabla del subselect
-     * (reservas.id, pedidos.id, chat_sessions.id): la comparación era
-     * `habitacion_id = id`, que nunca da true. Los tres contadores devolvían 0
-     * siempre y este chequeo no frenaba absolutamente nada.
+     * (reservas.id, pedidos.id): la comparación era `habitacion_id = id`,
+     * que nunca da true. Los contadores devolvían 0 siempre y este chequeo no
+     * frenaba absolutamente nada.
      */
     const [fila] = await tx
       .select({
         numero: habitaciones.numero,
         reservasAsociadas: sql<number>`(select count(*) from ${reservas} where ${reservas.habitacionId} = ${id})::int`,
         pedidosAsociados: sql<number>`(select count(*) from ${pedidos} where ${pedidos.habitacionId} = ${id})::int`,
-        chatsAsociados: sql<number>`(select count(*) from ${chatSessions} where ${chatSessions.habitacionId} = ${id})::int`,
       })
       .from(habitaciones)
       .where(eq(habitaciones.id, id))
@@ -106,15 +104,6 @@ export const DELETE = rutaProtegida<{ id: string }>(
     }
     if (fila.pedidosAsociados > 0) {
       bloqueos.push(contar(fila.pedidosAsociados, "pedido", "pedidos"));
-    }
-    if (fila.chatsAsociados > 0) {
-      bloqueos.push(
-        contar(
-          fila.chatsAsociados,
-          "conversación de WhatsApp abierta",
-          "conversaciones de WhatsApp abiertas",
-        ),
-      );
     }
 
     if (bloqueos.length > 0) {

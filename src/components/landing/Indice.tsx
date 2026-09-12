@@ -8,21 +8,15 @@
  * la persona deje el mail, es lo que hace que no se sienta estafada el día
  * tres. Y es barato: lo único que cuesta es no exagerar.
  *
- * QUÉ SE VERIFICÓ CONTRA EL CÓDIGO, UNA POR UNA:
- *
- *   - Chatbot de WhatsApp: la clave `hs_…` ya se genera sola desde /chatbot
- *     (POST /api/claves-api la crea con generarClave), pero el bot habla con
- *     WhatsApp a través de un proveedor de mensajería externo que hay que
- *     conectar una vez. Por eso "Requiere conexión" y no "Listo".
+ * QUÉ SE VERIFICÓ CONTRA EL CÓDIGO:
  *
  *   - Reservas desde la web: esto ANTES decía "requiere conexión" y era
  *     prometer de menos. El producto HOSPEDA la página pública de reservas en
  *     /h/<slug>/reservar; el hotel no necesita tener sitio propio ni conectar
  *     nada. Está listo.
  *
- * Si alguna de estas dos cosas cambia, esta tabla cambia. Una landing que dice
- * "Listo" sobre algo que no lo está es la forma más cara de conseguir un
- * cliente.
+ * Si eso cambia, esta tabla cambia. Una landing que dice "Listo" sobre algo
+ * que no lo está es la forma más cara de conseguir un cliente.
  */
 
 type Funcion = {
@@ -71,18 +65,12 @@ const FUNCIONES: Funcion[] = [
   },
   {
     n: "07",
-    estado: "Requiere conexión",
-    titulo: "Chatbot de WhatsApp",
-    desc: "Responde disponibilidad y toma reservas. Se conecta al WhatsApp del hotel a través de tu proveedor de mensajería: es una configuración inicial.",
-  },
-  {
-    n: "08",
     estado: "Listo",
     titulo: "Reservas desde la web",
     desc: "Tu página pública de reservas viene incluida. El huésped consulta disponibilidad y reserva solo, y la reserva entra al mismo calendario.",
   },
   {
-    n: "09",
+    n: "08",
     estado: "Listo",
     titulo: "Roles separados",
     desc: "El dueño ve la plata del negocio. La recepción ve lo que necesita para atender, y nada más.",

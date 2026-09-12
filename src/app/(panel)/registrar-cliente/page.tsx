@@ -113,7 +113,9 @@ const OPCIONES_ORIGEN: { valor: FiltroOrigen; etiqueta: string }[] = [
   { valor: "todos", etiqueta: "Todos los orígenes" },
   { valor: "manual", etiqueta: "Cargados en el mostrador" },
   { valor: "web", etiqueta: "Reserva web" },
-  { valor: "whatsapp", etiqueta: "WhatsApp" },
+  // "whatsapp" sigue existiendo como valor en la base (era el chatbot, que se
+  // sacó del producto en la migración 0006) pero ya nadie lo escribe: no se
+  // ofrece como filtro. La insignia de arriba queda por si hay filas viejas.
 ];
 
 /* ─────────── helpers ─────────── */
@@ -652,7 +654,7 @@ export default function PaginaRegistrarCliente() {
             }
             descripcion={
               clientes.length === 0
-                ? "Cargá el primero con el formulario de arriba. Los que reserven por la web o por WhatsApp se agregan solos."
+                ? "Cargá el primero con el formulario de arriba. Los que reserven por la web se agregan solos."
                 : "Ningún cliente coincide con esa búsqueda."
             }
             accion={

@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   // dos treintas distintos y por eso el segundo sale de la constante.
   description:
     "Sistema de gestión para alojamientos de 10 a 30 habitaciones: reservas, " +
-    "restobar, stock, gastos, precios dinámicos y chatbot de WhatsApp. " +
+    "restobar, stock, gastos y precios dinámicos. " +
     `Probalo ${DIAS_PRUEBA} días gratis, sin tarjeta.`,
 };
 

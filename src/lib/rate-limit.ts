@@ -44,11 +44,6 @@ export const POLITICAS = {
   // a quien tenga la sesión (robada o compartida) y quiera adivinar la
   // contraseña actual probando muchas.
   password: { maxIntentos: 10, ventanaMinutos: 15 } satisfies Politica,
-  // Emisión de claves de API del chatbot. Un dueño genera una o dos en la vida
-  // del hotel, así que el tope es holgado: existe para que una sesión robada no
-  // pueda sembrar cientos de claves válidas —cada una un acceso permanente a
-  // los endpoints del bot— en el rato que tarda alguien en darse cuenta.
-  clave: { maxIntentos: 20, ventanaMinutos: 60 } satisfies Politica,
 } as const;
 
 /**
@@ -72,9 +67,8 @@ export function ipDe(req: NextRequest): string {
  * en `rutaProtegida` ya hay una transacción con una conexión del pool tomada.
  * Si el contador escribe con el `db` global pide una SEGUNDA conexión sin
  * soltar la primera, y con el pool lleno todos los requests terminan esperando
- * una conexión que nadie va a liberar. Es el mismo motivo por el que el bot usa
- * limitarEnTx (ver src/app/api/bot/maquina-estados.ts). Desde una ruta pública
- * (login, registro) no hay transacción abierta y el valor por defecto sirve.
+ * una conexión que nadie va a liberar. Desde una ruta pública (login, registro)
+ * no hay transacción abierta y el valor por defecto sirve.
  *
  * Contrapartida conocida al pasar el `tx`: si la transacción termina en error,
  * el intento tampoco queda contado.

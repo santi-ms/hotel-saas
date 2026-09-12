@@ -73,7 +73,7 @@ const PANTALLAS: Pantalla[] = [
     numero: "03",
     titulo: "La tarifa sube sola cuando el hotel se llena",
     texto:
-      "Cargás un mínimo y un máximo por habitación. Con el hotel vacío cobra el mínimo; cuanto más lleno está, más se acerca al máximo. Vale para el mostrador, para la web y para el bot.",
+      "Cargás un mínimo y un máximo por habitación. Con el hotel vacío cobra el mínimo; cuanto más lleno está, más se acerca al máximo. Vale para el mostrador y para la web.",
     // La pantalla real tiene arriba el selector de fechas y recién después la
     // tabla; lo que importa acá es la tabla con el precio calculado, así que
     // la ventana arranca donde empieza "Habitaciones (20)".

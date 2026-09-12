@@ -163,7 +163,7 @@ anterior, con TODA la base, exacta. Ningún volcado propio compite con eso.
 son 100 CU-hora por mes, o sea unas 400 horas de un compute de 0,25 CU
 (≈13 horas por día). **Cuando se agotan, el compute se suspende hasta el mes
 siguiente.** No es lento: es que no hay base. Con dos o tres hoteles usando el
-panel, el chatbot de WhatsApp y tres crons diarios, eso se agota antes de fin de
+panel, la página pública de reservas y tres crons diarios, eso se agota antes de fin de
 mes. Y el día que pase, hay una recepción que no puede hacer un check-in.
 
 ---
@@ -526,8 +526,8 @@ Ni en Neon (ni en otro branch, ni en otro proyecto de la misma cuenta), ni en el
 repositorio.
 
 `respaldos/` está en `.gitignore` y tiene que seguir estando. Adentro hay
-nombres, DNI, teléfonos y correos de huéspedes, hashes de contraseñas, hashes
-de las claves de API del chatbot y los datos bancarios de cobro de cada hotel.
+nombres, DNI, teléfonos y correos de huéspedes, hashes de contraseñas y los
+datos bancarios de cobro de cada hotel.
 Un respaldo commiteado por error queda en el historial de git **para siempre**,
 incluso después de borrarlo.
 

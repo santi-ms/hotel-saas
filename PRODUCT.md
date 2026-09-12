@@ -21,8 +21,8 @@ El trabajo que quieren resolver: dejar de tener el hotel en la cabeza.
 ## Product Purpose
 
 Noctel reemplaza el cuaderno. Reservas y calendario del día, señas, restobar con ticket
-térmico, stock, gastos, precios por temporada, analítica, chatbot de WhatsApp y una
-página pública para que el huésped reserve solo.
+térmico, stock, gastos, precios por temporada, analítica y una página pública para que
+el huésped reserve solo.
 
 Suscripción mensual, plan único, 25.000 ARS, 30 días de prueba sin tarjeta.
 
@@ -54,10 +54,11 @@ correcto y nada memorable. Ese es el listón real.
 
 ## Design Principles
 
-1. **Mostrar el producto, no describirlo.** Se prometen nueve funciones y hoy se ve una
+1. **Mostrar el producto, no describirlo.** Se prometen ocho funciones y hoy se ve una
    sola captura. Cada afirmación fuerte de la página debería poder verse funcionando.
-2. **Jerarquía antes que simetría.** Nueve cosas del mismo tamaño equivalen a ninguna.
-   El calendario del día y el chatbot no valen lo mismo y la página tiene que decirlo.
+2. **Jerarquía antes que simetría.** Ocho cosas del mismo tamaño equivalen a ninguna.
+   El calendario del día y el registro de gastos no valen lo mismo y la página tiene
+   que decirlo.
 3. **Hotelería de verdad, no stock de oficina.** Las imágenes son de alojamientos chicos
    reales, no de gente sonriendo frente a un monitor.
 4. **Hablar como el que atiende el mostrador.** Vocabulario del oficio, frases cortas,

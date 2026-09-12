@@ -79,6 +79,9 @@ export const estadoSuscripcionEnum = pgEnum("estado_suscripcion", [
 export const origenClienteEnum = pgEnum("origen_cliente", [
   "manual",
   "web",
+  // El chatbot de WhatsApp se sacó del producto (migración 0006). El valor
+  // queda porque Postgres no permite quitar un valor de un enum sin
+  // reconstruir el tipo, y ya nadie lo escribe.
   "whatsapp",
 ]);
 
@@ -128,18 +131,19 @@ export const hoteles = pgTable(
     horaCheckout: integer("hora_checkout").notNull().default(10),
 
     /* ── Datos de cobro ──
-     * BLOQUEANTE COMERCIAL del port: en el original el alias, el CVU y el
-     * titular estaban escritos dentro de bot_service.py y se le mandaban al
-     * huésped por WhatsApp. Portado literal, el hotel B le pediría a sus
-     * huéspedes que transfieran a la cuenta del hotel A. Son por hotel o el
-     * chatbot no se puede habilitar.
+     * Adónde transfiere la seña el huésped que reserva desde la página
+     * pública (GET /api/publico/hotel se los muestra). En el original estaban
+     * escritos en el código de un solo hotel; en multi-tenant son por hotel o
+     * el hotel B le pediría a sus huéspedes que transfieran a la cuenta del A.
      */
     pagoAlias: text("pago_alias"),
     pagoCbuCvu: text("pago_cbu_cvu"),
     pagoTitular: text("pago_titular"),
 
-    // Número de WhatsApp del hotel. Sirve para resolver el tenant desde el
-    // payload del webhook y para verificar de forma cruzada la clave de API.
+    // WhatsApp de contacto del hotel: la página pública de reservas lo muestra
+    // como botón "Escribirle al hotel" (GET /api/publico/hotel → contacto).
+    // Nació para el chatbot, que ya no existe (migración 0006), y por eso era
+    // único global; como contacto no tiene por qué serlo.
     whatsappNumero: text("whatsapp_numero"),
 
     creadoEn: timestamp("creado_en", { withTimezone: true })
@@ -148,42 +152,6 @@ export const hoteles = pgTable(
   },
   (t) => [
     uniqueIndex("hoteles_slug_key").on(t.slug),
-    uniqueIndex("hoteles_whatsapp_key").on(t.whatsappNumero),
-  ],
-);
-
-/* ─────────── CLAVES DE API ─────────── */
-
-/*
- * Autenticación de los endpoints del chatbot, que no tienen sesión de usuario:
- * los llama n8n / Evolution API. En el original no existía nada equivalente
- * porque había un solo hotel; en multi-tenant son tres endpoints públicos que
- * ESCRIBEN en clientes y reservas, así que necesitan decir de qué hotel hablan.
- *
- * Igual que `limites_intentos`, es tabla de plataforma y queda FUERA de RLS:
- * se consulta justamente para averiguar el tenant, antes de poder fijarlo.
- *
- * Se guarda solo el hash SHA-256. La clave en claro se muestra una única vez,
- * cuando se crea.
- */
-export const clavesApi = pgTable(
-  "claves_api",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    hotelId: uuid("hotel_id")
-      .notNull()
-      .references(() => hoteles.id, { onDelete: "cascade" }),
-    hash: text("hash").notNull(),
-    nombre: text("nombre"),
-    creadaEn: timestamp("creada_en", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-    ultimoUsoEn: timestamp("ultimo_uso_en", { withTimezone: true }),
-    revocadaEn: timestamp("revocada_en", { withTimezone: true }),
-  },
-  (t) => [
-    uniqueIndex("claves_api_hash_key").on(t.hash),
-    index("claves_api_hotel_idx").on(t.hotelId),
   ],
 );
 
@@ -273,7 +241,7 @@ export const clientes = pgTable(
     // funcionan.
     uniqueIndex("clientes_hotel_dni_celular_key").on(t.hotelId, t.dni, t.celular),
     index("clientes_hotel_idx").on(t.hotelId),
-    // Búsqueda por teléfono: es como el bot y la web encuentran al cliente.
+    // Búsqueda por teléfono: es como la reserva web encuentra al cliente.
     index("clientes_hotel_celular_idx").on(t.hotelId, t.celular),
   ],
 );
@@ -530,46 +498,6 @@ export const movimientosStock = pgTable(
   ],
 );
 
-/* ─────────── CHATBOT WHATSAPP ─────────── */
-
-export const chatSessions = pgTable(
-  "chat_sessions",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    hotelId: uuid("hotel_id")
-      .notNull()
-      .references(() => hoteles.id, { onDelete: "cascade" }),
-    phone: text("phone").notNull(),
-    estado: text("estado").notNull().default("INICIO"),
-    checkin: text("checkin"),
-    checkout: text("checkout"),
-    personas: integer("personas"),
-    mascota: boolean("mascota"),
-    // La habitación que se le cotizó al huésped. El original tenía un `pass`
-    // en su lugar, así que al confirmar volvía a consultar disponibilidad y
-    // podía reservarle una habitación distinta de la que le mostró.
-    habitacionId: uuid("habitacion_id").references(() => habitaciones.id),
-    // Datos que el huésped dicta por chat. Sin esto el bot inventaba
-    // "Cliente WhatsApp 4567" con un DNI sintético.
-    nombreHuesped: text("nombre_huesped"),
-    dni: text("dni"),
-    // Idempotencia: un reintento del webhook reprocesaba el mismo mensaje y
-    // podía crear una segunda reserva.
-    ultimoMensajeId: text("ultimo_mensaje_id"),
-    reservaId: uuid("reserva_id").references(() => reservas.id),
-    botPausado: boolean("bot_pausado").notNull().default(false),
-    actualizadoEn: timestamp("actualizado_en", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-  },
-  (t) => [
-    // En el original phone era unique GLOBAL. En multi-tenant eso significa
-    // que un huésped que escribe a dos hoteles rompe la sesión del segundo.
-    uniqueIndex("chat_sessions_hotel_phone_key").on(t.hotelId, t.phone),
-    index("chat_sessions_mensaje_idx").on(t.ultimoMensajeId),
-  ],
-);
-
 /* ─────────── AUDITORÍA DE RESERVAS ─────────── */
 
 /*
@@ -598,7 +526,7 @@ export const auditoriaReservas = pgTable(
     // registro de quién la borró es justo lo que no se puede ir con ella.
     reservaId: uuid("reserva_id").notNull(),
     accion: accionReservaEnum("accion").notNull(),
-    // Nullable: el chatbot y la reserva web crean sin usuario del panel.
+    // Nullable: la reserva web y el cron crean sin usuario del panel.
     usuarioId: uuid("usuario_id").references(() => usuarios.id),
     // "panel" | "web" | "whatsapp" | "cron". Para el caso en que usuarioId es
     // null y hay que saber igual de dónde vino.
@@ -714,8 +642,8 @@ export const eventosPago = pgTable(
 /*
  * Tokens de un solo uso para restablecer la contraseña.
  *
- * Se guarda únicamente el hash SHA-256, igual que `claves_api`: el token en
- * claro existe solo en el enlace del mail. Si esta tabla se filtra, no alcanza
+ * Se guarda únicamente el hash SHA-256: el token en claro existe solo en el
+ * enlace del mail. Si esta tabla se filtra, no alcanza
  * para entrar a ninguna cuenta.
  *
  * Sin `hotelId` y fuera de RLS, por la misma razón que `usuarios`: se consulta
@@ -804,7 +732,6 @@ export const limitesIntentos = pgTable("limites_intentos", {
 /* ─────────── TIPOS ─────────── */
 
 export type Hotel = typeof hoteles.$inferSelect;
-export type ClaveApi = typeof clavesApi.$inferSelect;
 export type Usuario = typeof usuarios.$inferSelect;
 export type Habitacion = typeof habitaciones.$inferSelect;
 export type Cliente = typeof clientes.$inferSelect;
@@ -815,7 +742,6 @@ export type Gasto = typeof gastos.$inferSelect;
 export type Actividad = typeof actividades.$inferSelect;
 export type Stock = typeof stock.$inferSelect;
 export type MovimientoStock = typeof movimientosStock.$inferSelect;
-export type ChatSession = typeof chatSessions.$inferSelect;
 export type TokenPassword = typeof tokensPassword.$inferSelect;
 export type Suscripcion = typeof suscripciones.$inferSelect;
 export type AuditoriaReserva = typeof auditoriaReservas.$inferSelect;

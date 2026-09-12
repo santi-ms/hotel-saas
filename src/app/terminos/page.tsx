@@ -19,10 +19,10 @@ import { MARCA } from "@/lib/marca";
  *   - prueba de 30 días y gracia de 7      → src/lib/suscripcion.ts (DIAS_*)
  *   - qué significa cada estado            → evaluarAcceso(), mismo archivo
  *   - el 402 en las escrituras             → src/lib/api.ts (rutaProtegida)
- *   - por qué el bot y el formulario web
- *     siguen escribiendo en modo consulta  → src/lib/api.ts: el 402 lo aplica
- *                                            SOLO rutaProtegida; rutaBot y
- *                                            rutaPublica no miran suscripción
+ *   - por qué el formulario web sigue
+ *     escribiendo en modo consulta         → src/lib/api.ts: el 402 lo aplica
+ *                                            SOLO rutaProtegida; rutaPublica
+ *                                            no mira suscripción
  *   - el precio y su moneda                → src/lib/precio.ts, la misma
  *                                            fuente que lee la landing
  *   - qué correos existen de verdad        → los cinco llamadores de
@@ -128,9 +128,8 @@ export default function Terminos() {
             <P>
               {MARCA} es un sistema web para administrar un
               alojamiento: reservas y calendario, señas y cobros, pedidos del
-              restobar, stock, gastos, informes, un chatbot de WhatsApp que toma
-              reservas y un buscador de disponibilidad para el sitio web del
-              hotel.
+              restobar, stock, gastos, informes y un buscador de disponibilidad
+              para el sitio web del hotel.
             </P>
             <P>
               Se contrata <strong>por alojamiento</strong>. Es para quien
@@ -187,9 +186,8 @@ export default function Terminos() {
                 reservas, pedidos, gastos y actividades y ve el stock y las
                 tarifas; la analítica del negocio, el listado de facturación del
                 restobar, la administración de usuarios, la configuración del
-                hotel, las claves del chatbot y la suscripción son solo del
-                dueño. Si alguien necesita ver menos que eso, hoy el sistema no
-                lo permite.
+                hotel y la suscripción son solo del dueño. Si alguien necesita
+                ver menos que eso, hoy el sistema no lo permite.
               </li>
               <li>
                 <strong>Un email pertenece a un solo alojamiento.</strong> Es lo
@@ -348,14 +346,14 @@ export default function Terminos() {
               </li>
               <li>
                 <strong>
-                  El chatbot de WhatsApp y el formulario de reservas de tu sitio
-                  web siguen funcionando y siguen creando reservas.
+                  El formulario de reservas de tu sitio web sigue funcionando y
+                  sigue creando reservas.
                 </strong>{" "}
-                El modo consulta alcanza a los usuarios del panel, no a esos dos
-                canales: entran por una clave de API o por el slug del hotel, sin
-                sesión, y el sistema no les mira la suscripción. En la práctica
-                significa que te pueden seguir entrando reservas que después no
-                vas a poder editar ni cancelar desde el panel hasta regularizar.
+                El modo consulta alcanza a los usuarios del panel, no a ese
+                canal: entra por el slug del hotel, sin sesión, y el sistema no
+                le mira la suscripción. En la práctica significa que te pueden
+                seguir entrando reservas que después no vas a poder editar ni
+                cancelar desde el panel hasta regularizar.
               </li>
             </Lista>
             <P>
@@ -480,12 +478,6 @@ export default function Terminos() {
                 diferencia de caja.
               </li>
               <li>
-                Cuidar las claves de API del chatbot. Cada clave es un acceso
-                permanente a los endpoints que crean clientes y reservas en tu
-                alojamiento. Se muestran una sola vez, se pueden revocar, y
-                conviene revocarlas cuando cambia el proveedor que las usa.
-              </li>
-              <li>
                 No intentar acceder a datos de otro alojamiento, ni saturar el
                 servicio, ni revender el acceso.{" "}
                 <ADefinir>
@@ -561,15 +553,8 @@ export default function Terminos() {
                 organismos públicos.
               </li>
               <li>
-                El chatbot de WhatsApp funciona a través de servicios que{" "}
-                <strong>no operamos nosotros</strong>: la conexión con WhatsApp
-                se hace con herramientas de terceros que se contratan aparte. Si
-                esa conexión se cae, el chatbot deja de responder aunque el
-                sistema esté funcionando.
-              </li>
-              <li>
                 El buscador de disponibilidad y el formulario de reservas
-                dependen también de tu propio sitio web, que no administramos.
+                dependen de tu propio sitio web, que no administramos.
               </li>
               <li>
                 Los precios, las condiciones de reserva, las políticas de
@@ -615,8 +600,7 @@ export default function Terminos() {
               El sistema tiene una desactivación total de cuenta, distinta del
               modo consulta: con ella deja de poder entrar cualquier usuario del
               alojamiento, deja de funcionar la recuperación de contraseña, y
-              dejan de responder el chatbot y el formulario de reservas del
-              sitio web.
+              deja de responder el formulario de reservas del sitio web.
             </P>
             <P>
               Hoy esa desactivación solo se puede aplicar a mano sobre la base

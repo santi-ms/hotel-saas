@@ -10,8 +10,7 @@ import { ErrorApi } from "@/lib/api";
  * POR QUÉ ACÁ SE IMPORTA `db` Y NO `tx`
  * La regla del proyecto es que una ruta de dominio nunca toque el `db` global.
  * Esta es la excepción inevitable: para abrir withTenant() hace falta el
- * hotelId, y averiguarlo es justamente lo que se hace acá. Es el mismo patrón
- * que resolverHotelPorClave() en src/lib/claves-api.ts para el chatbot.
+ * hotelId, y averiguarlo es justamente lo que se hace acá.
  *
  * La consulta es de solo lectura, filtra por slug y devuelve UN id. No lee
  * ninguna tabla de dominio, así que no hay forma de sacar datos de otro hotel

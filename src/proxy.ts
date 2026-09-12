@@ -98,11 +98,9 @@ const SOLO_DUEÑO = [
   "/ver-pedidos",
   "/dashboard-stock",
   // Administración de la cuenta: quién entra, cuánto se cobra de seña, a qué
-  // cuenta transfieren los huéspedes, y las claves del chatbot. Nada de esto
-  // lo toca una recepción.
+  // cuenta transfieren los huéspedes. Nada de esto lo toca una recepción.
   "/usuarios",
   "/configuracion",
-  "/chatbot",
   "/suscripcion",
 ];
 

@@ -60,7 +60,6 @@ export const ITEMS_DUEÑO: readonly ItemNav[] = [
   // Administración de la cuenta, al final y después de una separación: son las
   // pantallas que el dueño toca una vez al empezar y casi nunca más.
   { etiqueta: "Usuarios", icono: "badge", ruta: "/usuarios", grupo: "cuenta" },
-  { etiqueta: "Chatbot", icono: "smart_toy", ruta: "/chatbot", grupo: "cuenta" },
   { etiqueta: "Configuración", icono: "settings", ruta: "/configuracion", grupo: "cuenta" },
   { etiqueta: "Suscripción", icono: "credit_card", ruta: "/suscripcion", grupo: "cuenta" },
   { etiqueta: "Mi cuenta", icono: "account_circle", ruta: "/mi-cuenta", grupo: "cuenta" },
@@ -96,7 +95,6 @@ export const TITULOS: Record<string, string> = {
   "/agregar-habitacion": "Habitaciones",
   "/analytics": "Analytics",
   "/usuarios": "Usuarios",
-  "/chatbot": "Chatbot de WhatsApp",
   "/configuracion": "Configuración del Hotel",
   "/suscripcion": "Suscripción",
 };
