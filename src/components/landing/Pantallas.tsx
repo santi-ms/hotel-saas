@@ -66,9 +66,6 @@ const PANTALLAS: Pantalla[] = [
     texto:
       "Pedido, ticket en la térmica de 80 mm y descuento de stock, en un solo movimiento. Al hacer el checkout ya está sumado a la estadía.",
     acciones: <AccionesRestobar />,
-    // Lo justo para que el "Total del Pedido: $ 18.400" entre en la ventana
-    // debajo de las dos líneas; sin esto se cortaba 24px antes.
-    desplazamiento: 40,
     pantalla: <ReplicaRestobar />,
   },
   {

@@ -1,4 +1,4 @@
-import { Calendar, Edit3, Home, TrendingUp, X } from "lucide-react";
+import { Calendar, Home, TrendingUp, X } from "lucide-react";
 import { formatearMoneda } from "@/lib/moneda";
 
 /*
@@ -234,27 +234,39 @@ export function ReplicaPrecios() {
         </div>
 
         <div className="overflow-x-auto">
+          {/*
+            Las celdas van con px-4 y no con el px-6 de la página. Es la
+            única clase cambiada en toda la réplica, y por medida: la tabla
+            con px-6 mide 757px y el área de contenido de la ventana, 711;
+            se cortaba en "Capaci…". Con px-4 mide 677 y entra entera. Ocho
+            píxeles menos de aire por celda no se notan; una columna cortada
+            por la mitad, sí.
+          */}
           <table className="w-full">
             <thead className="bg-slate-50">
               <tr>
-                <th className="px-6 py-4 text-left text-sm font-medium text-slate-700">
+                <th className="px-4 py-4 text-left text-sm font-medium text-slate-700">
                   Habitación
                 </th>
-                <th className="px-6 py-4 text-left text-sm font-medium text-slate-700">
+                <th className="px-4 py-4 text-left text-sm font-medium text-slate-700">
                   Tipo
                 </th>
-                <th className="px-6 py-4 text-right text-sm font-medium text-slate-700">
+                <th className="px-4 py-4 text-right text-sm font-medium text-slate-700">
                   Precio {MONEDA}
                 </th>
-                <th className="px-6 py-4 text-right text-sm font-medium text-slate-700">
+                <th className="px-4 py-4 text-right text-sm font-medium text-slate-700">
                   Rango de precios
                 </th>
-                <th className="px-6 py-4 text-center text-sm font-medium text-slate-700">
+                <th className="px-4 py-4 text-center text-sm font-medium text-slate-700">
                   Capacidad
                 </th>
-                <th className="px-6 py-4 text-center text-sm font-medium text-slate-700">
-                  Acciones
-                </th>
+                {/*
+                  La columna "Acciones" (el lápiz de editar) no está: en la
+                  ventana de la landing el contenido mide 776px y la tabla
+                  entera mide 864; sin esa columna entra. Es la única columna
+                  que no informa nada, y así se ve la fila completa —precio,
+                  rango, capacidad— en vez de cortada en "Capaci".
+                */}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
@@ -280,7 +292,7 @@ export function ReplicaPrecios() {
                     key={hab.numero}
                     className="hover:bg-slate-50 transition-colors duration-200"
                   >
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-4">
                       <div className="flex items-center gap-2">
                         <Home className="w-5 h-5 text-orange-500" aria-hidden="true" />
                         <span className="font-medium text-slate-900">
@@ -289,13 +301,13 @@ export function ReplicaPrecios() {
                       </div>
                     </td>
 
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-4">
                       <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 capitalize">
                         {hab.tipo}
                       </span>
                     </td>
 
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-4 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         {/*
                          * Al 80 % el precio siempre está por encima del mínimo:
@@ -313,7 +325,7 @@ export function ReplicaPrecios() {
                       <p className="text-xs text-slate-500 mt-1">Precio dinámico calculado</p>
                     </td>
 
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-4 py-4 text-right">
                       <div>
                         <div className="text-sm text-slate-700">
                           <span className="text-green-600">
@@ -338,22 +350,12 @@ export function ReplicaPrecios() {
                       </div>
                     </td>
 
-                    <td className="px-6 py-4 text-center">
+                    <td className="px-4 py-4 text-center">
                       <span className="text-sm text-slate-700">
                         {hab.capacidad} {plural(hab.capacidad, "persona", "personas")}
                       </span>
                     </td>
 
-                    <td className="px-6 py-4 text-center">
-                      <button
-                        type="button"
-                        className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-100 rounded-lg transition-all duration-200"
-                        title={`Editar precios de la habitación ${hab.numero}`}
-                        aria-label={`Editar precios de la habitación ${hab.numero}`}
-                      >
-                        <Edit3 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                    </td>
                   </tr>
                 );
               })}

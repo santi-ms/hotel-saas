@@ -10,11 +10,13 @@ import type { ReactNode } from "react";
  * (Inter, color base, títulos con el color de su clase). No tiene barra
  * lateral ni barra superior: en 300px no entran y la pieza se explica sola.
  *
- * ALTO FIJO Y RECORTE POR ABAJO, a propósito. Las piezas miden distinto (la
- * tarjeta de la 4 con sus botones pasa los 400px; un indicador del tablero,
- * 120) y una fila de cosas de alturas distintas se lee como un desorden. Con
- * la ventana fija, cada pieza muestra lo que tiene arriba —que es donde está
- * lo que importa— y lo que sobra queda cortado como en cualquier captura.
+ * CADA PIEZA A SU ALTURA, con un tope. La primera versión tenía ventanas
+ * de 250px fijos para que las filas quedaran parejas, y el dueño las vio:
+ * "varias se cortan por la mitad y no se llega a ver bien el sistema". Ahora
+ * la ventana mide lo que mide la pieza, y sólo las dos que pasan los 440px
+ * (la tarjeta de habitación con sus cinco botones, el estado del chatbot)
+ * se desvanecen al pie en vez de cortarse. Las filas quedan desparejas por
+ * abajo; se prefiere eso a no ver el widget.
  *
  * Es un @container por lo mismo que MarcoPanel: los widgets copiados traen
  * prefijos de contenedor (@3xl: en vez de md:), y a 268px todos caen en su
@@ -44,10 +46,14 @@ export function PiezaPanel({
         {pantalla}
       </p>
       <div
-        className="marco-panel @container h-[250px] overflow-hidden rounded-xl bg-surface text-on-surface p-4"
+        className="marco-panel @container relative max-h-[440px] overflow-hidden rounded-xl bg-surface text-on-surface p-4"
         style={{ border: "1px solid var(--linea-fuerte)" }}
       >
         {children}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-surface to-transparent"
+          aria-hidden="true"
+        />
       </div>
     </div>
   );

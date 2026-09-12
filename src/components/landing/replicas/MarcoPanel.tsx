@@ -78,15 +78,20 @@ export function MarcoPanel({
     >
       {/*
         Alto fijo y recorte, como una ventana: se ve un tramo de la pantalla
-        y el resto queda cortado, igual que en una captura. No es sólo
-        estética: las tarjetas de Pantallas se apilan con sticky y para eso
-        cada una tiene que entrar en el viewport. Con el alto libre la
-        tarjeta pasaba los 800px y en cualquier notebook de 768 de alto la
-        pila caía a lista. Los 480 de escritorio son lo que hace falta para
-        que en Registrar Pedido entre el "Total del Pedido" debajo de las dos
-        líneas; con 440 se cortaba justo ahí.
+        y el resto se desvanece abajo, igual que en una captura larga. Los
+        680 de escritorio son lo que mide una tarjeta de habitación entera
+        (552) más el padding del área: el dueño miró la versión de 480 y
+        dijo que las tarjetas se cortaban por la mitad y no se llegaba a ver
+        el sistema. Tenía razón. El costo es que la tarjeta apilada pasa los
+        830px y en una notebook de 768 la pila cae a lista (Apilado.tsx lo
+        resuelve solo); se prefirió ver el sistema entero a apilar en todas
+        las pantallas. En celular, 520: la tarjeta apilada queda en 800 y
+        entra con la pila puesta en un viewport de 812; en un teléfono con
+        las barras del navegador a la vista (unos 660 útiles) la pila cae a
+        lista igual, y ahí se prefiere lo mismo: ver la tarjeta de la
+        habitación con sus botones antes que apilar.
       */}
-      <div className="flex bg-surface text-on-surface h-[380px] @3xl:h-[480px] overflow-hidden">
+      <div className="flex bg-surface text-on-surface h-[520px] @3xl:h-[680px] overflow-hidden">
         {/* ── Barra lateral (Sidebar.tsx) ── */}
         <aside className="hidden @3xl:flex w-64 shrink-0 flex-col bg-sidebar text-sm font-medium">
           <div className="flex flex-col h-full py-4 px-4">
@@ -170,13 +175,23 @@ export function MarcoPanel({
             debajo de la barra superior, que está antes en el DOM y quedaría
             tapada.
           */}
-          <main className="flex-1 min-h-0 overflow-hidden p-4 @3xl:p-8">
+          <main className="relative flex-1 min-h-0 overflow-hidden p-4 @3xl:p-8">
             <div
               className="@3xl:mt-[calc(var(--desplazamiento)*-1)]"
               style={{ "--desplazamiento": `${desplazamiento}px` } as CSSProperties}
             >
               {children}
             </div>
+            {/*
+              El desvanecido del pie: lo que sigue por debajo de la ventana se
+              va a transparente en los últimos 56px, en vez de terminar en un
+              tajo. Un corte seco se lee como un error de maquetación; un
+              desvanecido se lee como "la pantalla sigue".
+            */}
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-surface to-transparent"
+              aria-hidden="true"
+            />
           </main>
         </div>
       </div>
