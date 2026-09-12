@@ -5,8 +5,8 @@
 --     psql "$DATABASE_URL_UNPOOLED" -f drizzle/siempre/anti-sobreventa.sql
 --
 -- EL PROBLEMA
--- Hay tres caminos que crean reservas (el panel de gestión, la reserva web y
--- el chatbot de WhatsApp) y los tres hacen lo mismo: un SELECT que busca
+-- Hay dos caminos que crean reservas (el panel de gestión y la reserva web) y
+-- los dos hacen lo mismo: un SELECT que busca
 -- reservas solapadas y, si no encuentra ninguna, un INSERT. Entre esas dos
 -- sentencias hay una ventana. Dos personas que reservan la misma habitación
 -- para las mismas fechas en el mismo segundo pasan las dos la verificación y

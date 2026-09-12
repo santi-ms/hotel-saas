@@ -43,6 +43,13 @@
       "when": 1788723815468,
       "tag": "0005_sacar_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1789254691221,
+      "tag": "0006_sacar_chatbot",
+      "breakpoints": true
     }
   ]
 }

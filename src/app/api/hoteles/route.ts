@@ -12,8 +12,9 @@ import { rutaProtegida, ErrorApi } from "@/lib/api";
  * extra por mascota, hora de checkout, zona horaria— se quedaban en el default
  * de la migración, así que todos los clientes corrían con los valores del hotel
  * original. Y los datos de cobro nacían en NULL sin forma de cargarlos: por eso
- * el chatbot siempre caía en la rama "todavía no puedo pasarte los datos para
- * transferir" de mensajeReservaCreada() (src/app/api/bot/maquina-estados.ts).
+ * la página pública de reservas nunca podía mostrarle al huésped a dónde
+ * transferir y caía siempre en "el hotel se va a comunicar con vos"
+ * (datosDeCobro() en src/app/api/publico/hotel/route.ts).
  *
  * AISLAMIENTO: `hoteles` está FUERA de RLS —se consulta antes de saber quién
  * llama, ver drizzle/siempre/aislamiento.sql—, así que acá no hay red de contención abajo.
@@ -98,9 +99,11 @@ function esZonaHorariaValida(zona: string): boolean {
 /**
  * Texto opcional que se puede vaciar.
  *
- * El "" del formulario se guarda como NULL y no como cadena vacía: el bot
- * decide si tiene datos de transferencia con `!hotel.pagoAlias`, y una cadena
- * vacía haría lo mismo pero dejaría la columna con dos formas de decir "nada".
+ * El "" del formulario se guarda como NULL y no como cadena vacía: la página
+ * pública de reservas decide si hay datos de transferencia mirando si el alias
+ * o el CBU/CVU tienen algo (datosDeCobro() en src/app/api/publico/hotel/route.ts),
+ * y una cadena vacía haría lo mismo pero dejaría la columna con dos formas de
+ * decir "nada".
  */
 function textoOpcional(etiqueta: string, largoMaximo: number) {
   return z
@@ -113,11 +116,12 @@ function textoOpcional(etiqueta: string, largoMaximo: number) {
 
 /*
  * CBU/CVU. Se guardan solo los caracteres, sin espacios ni guiones de la copia
- * y pega, porque es el texto que el bot le manda al huésped para que lo pegue
- * en el homebanking.
+ * y pega, porque es el texto que la página de reservas le muestra al huésped
+ * para que lo copie y lo pegue en el homebanking.
  *
- * El chequeo de 22 dígitos no es cosmético: si el dueño se come un dígito, el
- * bot le pasa ese número a cada huésped que reserva y la plata cae en la nada.
+ * El chequeo de 22 dígitos no es cosmético: si el dueño se come un dígito, la
+ * página le muestra ese número a cada huésped que reserva y la plata cae en la
+ * nada.
  * Si el número trae letras se lo trata como IBAN u otra cuenta del exterior y
  * solo se controla el largo: el sistema se vende fuera de Argentina.
  */
@@ -150,10 +154,9 @@ const cbuCvuOpcional = z
   );
 
 /*
- * Número de WhatsApp. Se guardan solo los dígitos —con código de país, sin +,
- * sin espacios y sin el 0 ni el 15— porque así es como llega el número en el
- * payload del webhook de Evolution, y es contra eso que se lo compara para
- * resolver de qué hotel es el mensaje.
+ * WhatsApp de contacto. Se guardan solo los dígitos —con código de país, sin
+ * +, sin espacios y sin el 0 ni el 15— porque es lo que hace falta para armar
+ * el enlace wa.me que la página pública le ofrece al huésped.
  */
 const whatsappOpcional = z
   .string()
@@ -196,8 +199,8 @@ const ConfiguracionEditada = z.object({
     .max(10_000_000, "Ese extra por mascota es demasiado alto: revisá el monto")
     .optional(),
 
-  // Fracción, no porcentaje: la pantalla muestra 50 y manda 0.5, igual que lo
-  // que espera el bot (`Math.round(hotel.porcentajeSena * 100)`).
+  // Fracción, no porcentaje: la pantalla muestra 50 y manda 0.5, que es lo que
+  // multiplica la reserva web (`precioTotal * hotel.porcentajeSena`).
   porcentajeSena: z
     .number()
     .min(0, "La seña no puede ser negativa")
@@ -224,11 +227,9 @@ type ErrorPostgres = { code?: string; constraint?: string };
 /*
  * Drizzle envuelve el error de Postgres y cuelga el original de `cause`, así
  * que hay que bajar por la cadena para leerle el código. src/lib/api.ts hace lo
- * mismo para traducir, pero acá hacen falta dos cosas que esa traducción no da:
- * un mensaje propio para el número de WhatsApp repetido (el genérico es "Ese
- * registro ya existe", que no dice ni qué campo mirar) y poder loguear el
- * código sin arrastrar la sentencia, que en este UPDATE lleva el alias y el CBU
- * entre sus parámetros.
+ * mismo para traducir, pero acá hace falta algo que esa traducción no da: poder
+ * loguear el código sin arrastrar la sentencia, que en este UPDATE lleva el
+ * alias y el CBU entre sus parámetros.
  */
 function errorPostgresDe(error: unknown): ErrorPostgres | null {
   let actual: unknown = error;
@@ -306,22 +307,15 @@ export const PATCH = rutaProtegida(
 
       const postgres = errorPostgresDe(error);
 
-      // whatsapp_numero es único GLOBAL: si el número ya lo tiene otro hotel,
-      // Postgres corta acá. El mensaje genérico ("Ese registro ya existe") no
-      // le dice al dueño ni qué campo mirar.
-      //
-      // Se mira el NOMBRE de la restricción, no solo el código: hoy es la única
-      // única que este UPDATE puede violar, pero el día que `hoteles` gane otro
-      // índice único, dar por sentado que todo 23505 es el WhatsApp mandaría al
-      // dueño a liberar un número que no tiene nada que ver.
+      // Hoy el único índice único de `hoteles` es el slug, y este endpoint no
+      // lo escribe, así que esta rama no debería dispararse. Queda como red por
+      // si `hoteles` gana otro índice único: un 409 legible es mejor que el 500
+      // genérico de abajo, que ni le dice al dueño que el problema es un dato
+      // repetido.
       if (postgres?.code === "23505") {
         throw new ErrorApi(
-          postgres.constraint === "hoteles_whatsapp_key"
-            ? "Ese número de WhatsApp ya está conectado a otro hotel de la " +
-              "plataforma. Revisá que sea el tuyo; si lo estás mudando de " +
-              "cuenta, primero hay que liberarlo del hotel anterior."
-            : "Alguno de los datos que cargaste ya está en uso en otro hotel " +
-              "de la plataforma.",
+          "Alguno de los datos que cargaste ya está en uso en otro hotel de la " +
+            "plataforma.",
           409,
         );
       }

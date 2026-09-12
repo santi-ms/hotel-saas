@@ -10,7 +10,6 @@ import { PiezaStockBajo } from "./replicas/piezas/StockBajo";
 import { PiezaGasto } from "./replicas/piezas/Gasto";
 import { PiezaOcupacion } from "./replicas/piezas/Ocupacion";
 import { PiezaUsuario } from "./replicas/piezas/Usuario";
-import { PiezaChatbot } from "./replicas/piezas/Chatbot";
 import { PiezaReservaWeb } from "./replicas/piezas/ReservaWeb";
 
 /*
@@ -40,8 +39,8 @@ import { PiezaReservaWeb } from "./replicas/piezas/ReservaWeb";
  * las puntas: arrancan mostrando la copia del medio (el -33.333% está en
  * globals.css, en .muestrario-fila) y el recorrido máximo no llega a un
  * tercio del ancho. Las filas enteras van con inert y aria-hidden: son
- * treinta ventanas con botones que no hacen nada, y lo que dicen ya lo dice
- * el resto de la página.
+ * veintisiete ventanas con botones que no hacen nada, y lo que dicen ya lo
+ * dice el resto de la página.
  *
  * Sin JavaScript —o antes de que cargue— las filas se ven quietas en su
  * posición inicial, que es una vista perfectamente válida.
@@ -59,7 +58,6 @@ const FILA_A: Pieza[] = [
 
 const FILA_B: Pieza[] = [
   { pantalla: "Reservas del día", nodo: <TarjetaHabitacion hab={habitacionEjemplo(5)} /> },
-  { pantalla: "Chatbot de WhatsApp", nodo: <PiezaChatbot /> },
   { pantalla: "Reserva desde la web", nodo: <PiezaReservaWeb /> },
   { pantalla: "Usuarios", nodo: <PiezaUsuario />, ancho: 460 },
   { pantalla: "Analytics", nodo: <PiezaOcupacion /> },

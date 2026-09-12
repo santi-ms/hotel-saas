@@ -13,10 +13,10 @@ import type { ReactNode } from "react";
  * CADA PIEZA A SU ALTURA, con un tope. La primera versión tenía ventanas
  * de 250px fijos para que las filas quedaran parejas, y el dueño las vio:
  * "varias se cortan por la mitad y no se llega a ver bien el sistema". Ahora
- * la ventana mide lo que mide la pieza, y sólo las dos que pasan los 440px
- * (la tarjeta de habitación con sus cinco botones, el estado del chatbot)
- * se desvanecen al pie en vez de cortarse. Las filas quedan desparejas por
- * abajo; se prefiere eso a no ver el widget.
+ * la ventana mide lo que mide la pieza, y sólo la que pasa los 440px (la
+ * tarjeta de habitación con sus cinco botones) se desvanece al pie en vez de
+ * cortarse. Las filas quedan desparejas por abajo; se prefiere eso a no ver
+ * el widget.
  *
  * Es un @container por lo mismo que MarcoPanel: los widgets copiados traen
  * prefijos de contenedor (@3xl: en vez de md:), y a 268px todos caen en su

@@ -113,9 +113,9 @@ const RUTA_BAJA = "/api/suscripcion/cancelar";
 /* ─────────── constantes ─────────── */
 
 /*
- * Qué incluye. Es la misma lista de la página pública, con las mismas dos
- * aclaraciones: WhatsApp y las reservas desde el sitio del hotel necesitan una
- * conexión inicial.
+ * Qué incluye. Es la misma lista de la página pública, con la misma
+ * aclaración: las reservas desde el sitio del hotel necesitan una conexión
+ * inicial.
  */
 const INCLUIDO = [
   "Reservas, calendario, check-in y check-out",
@@ -125,7 +125,6 @@ const INCLUIDO = [
   "Clientes y actividades",
   "Analytics del hotel",
   "Usuarios de recepción sin límite",
-  "Chatbot de WhatsApp (requiere conexión)",
   "Reservas desde tu sitio web (requiere conexión)",
 ];
 

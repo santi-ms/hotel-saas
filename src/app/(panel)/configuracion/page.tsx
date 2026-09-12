@@ -175,10 +175,6 @@ function ayudaCbu(texto: string): string {
   return `Cuenta del exterior: cargaste ${limpio.length} caracteres (van entre 15 y 34).`;
 }
 
-function soloDigitos(texto: string): string {
-  return texto.replace(/\D/g, "");
-}
-
 function fraccionDePorcentaje(texto: string): number {
   const porcentaje = Number(texto);
   if (Number.isNaN(porcentaje)) return Number.NaN;
@@ -190,6 +186,10 @@ function fraccionDePorcentaje(texto: string): number {
  * editando secciones distintas no se pisan los datos entre sí, y los datos de
  * cobro no viajan de nuevo cada vez que se toca el nombre del hotel.
  */
+function soloDigitos(texto: string): string {
+  return texto.replace(/\D/g, "");
+}
+
 function cambiosDe(form: Formulario, config: Configuracion): Cambios {
   const cambios: Cambios = {};
 
@@ -239,6 +239,11 @@ function validar(form: Formulario): string | null {
 
   if (form.zonaHoraria === "") return "Elegí la zona horaria del hotel";
 
+  const whatsapp = soloDigitos(form.whatsappNumero);
+  if (whatsapp !== "" && (whatsapp.length < 8 || whatsapp.length > 15)) {
+    return "El número de WhatsApp va con código de país y sin el 0 ni el 15. Ejemplo: 5493764123456";
+  }
+
   const sena = Number(form.porcentajeSena);
   if (form.porcentajeSena.trim() === "" || Number.isNaN(sena) || sena < 0 || sena > 100) {
     return "La seña va de 0% a 100% del total de la reserva";
@@ -262,11 +267,6 @@ function validar(form: Formulario): string | null {
   // una pegada que se cortó— sale del navegador como si estuviera completo.
   if (cbu !== "" && !/^\d+$/.test(cbu) && !/^[A-Za-z0-9]{15,34}$/.test(cbu)) {
     return `Esa cuenta del exterior tiene ${cbu.length} caracteres y las cuentas válidas tienen entre 15 y 34. Revisala: si va mal, la transferencia del huésped no llega.`;
-  }
-
-  const whatsapp = soloDigitos(form.whatsappNumero);
-  if (whatsapp !== "" && (whatsapp.length < 8 || whatsapp.length > 15)) {
-    return "El número de WhatsApp va con código de país y sin el 0 ni el 15. Ejemplo: 5493764123456";
   }
 
   return null;
@@ -545,21 +545,22 @@ export default function PaginaConfiguracion() {
             <CircleAlert className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-2 text-sm">
               <p className="font-semibold text-base">
-                El chatbot todavía no puede pedir la seña
+                Tu página de reservas todavía no puede pedir la seña
               </p>
               <p>
-                Cuando un huésped confirma una reserva por WhatsApp, el bot tiene
-                que pasarle a dónde transferir. Como no cargaste ni alias ni
-                CBU/CVU, hoy le contesta:
+                Cuando un huésped confirma una reserva desde tu página web, la
+                pantalla de confirmación tiene que mostrarle a dónde transferir.
+                Como no cargaste ni alias ni CBU/CVU, hoy le dice:
               </p>
               <p className="italic bg-white/60 border border-amber-200 rounded-lg px-3 py-2">
-                “Todavía no puedo pasarte los datos para transferir. Ahora te
-                escribe una persona del hotel para coordinar la seña.”
+                “El hotel se va a comunicar con vos por los datos que dejaste
+                para coordinar cómo pagar la seña.”
               </p>
               <p>
                 O sea que alguien del hotel tiene que salir a atender cada reserva
                 a mano. Cargá los datos abajo, en{" "}
-                <strong>Datos para transferencias</strong>, y el bot los manda solo.
+                <strong>Datos para transferencias</strong>, y la página los
+                muestra sola.
               </p>
             </div>
           </div>
@@ -632,7 +633,7 @@ export default function PaginaConfiguracion() {
           <Campo
             id="config-moneda"
             etiqueta="Moneda"
-            ayuda="Con esta moneda se muestran los precios, la caja y los mensajes del chatbot."
+            ayuda="Con esta moneda se muestran los precios, la caja y la seña en tu página de reservas."
           >
             <select
               id="config-moneda"
@@ -708,7 +709,7 @@ export default function PaginaConfiguracion() {
                   )} le pedís ${formatearMoneda(
                     RESERVA_DE_EJEMPLO * senaEjemplo,
                     monedaEnPantalla,
-                  )} de adelanto. Lo calculan igual la reserva web y el chatbot.`
+                  )} de adelanto. Es lo que le pide tu página de reservas.`
             }
           >
             <div className="relative">
@@ -731,7 +732,7 @@ export default function PaginaConfiguracion() {
           <Campo
             id="config-mascota"
             etiqueta="Extra por mascota, por noche"
-            ayuda="Se suma una vez por cada noche cuando el huésped avisa que viene con mascota, tanto en la reserva web como en la cotización del chatbot."
+            ayuda="Se suma una vez por cada noche cuando el huésped avisa en tu página de reservas que viene con mascota."
           >
             <div className="relative">
               <IconoCampo icono={PawPrint} />
@@ -779,9 +780,11 @@ export default function PaginaConfiguracion() {
         descripcion="A dónde le pedís al huésped que te transfiera la seña."
       >
         <p className="text-sm text-slate-600 mb-6">
-          El chatbot le manda estos datos al huésped apenas confirma la reserva.
-          Con cargar <strong>uno solo</strong> (alias o CBU/CVU) ya alcanza para que
-          los pase; si cargás los dos, manda los dos. Nadie más que tu hotel los ve.
+          Tu página de reservas le muestra estos datos al huésped apenas confirma
+          la reserva. Con cargar <strong>uno solo</strong> (alias o CBU/CVU) ya
+          alcanza para que aparezcan; si cargás los dos, muestra los dos. Solo los
+          ve quien acaba de reservar: la página los pide con el código de
+          confirmación.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -850,18 +853,18 @@ export default function PaginaConfiguracion() {
         </div>
       </Seccion>
 
-      {/* ─── WhatsApp ─── */}
+      {/* ─── WhatsApp de contacto ─── */}
 
       <Seccion
         icono={MessageCircle}
-        titulo="WhatsApp"
+        titulo="WhatsApp de contacto"
         descripcion="El número por el que te escriben los huéspedes."
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Campo
             id="config-whatsapp"
             etiqueta="Número de WhatsApp del hotel"
-            ayuda="Con código de país, sin el 0 ni el 15. Por ejemplo, para un 376 412-3456 de Misiones: 5493764123456. Es el número que el sistema reconoce como tuyo cuando entra un mensaje."
+            ayuda="Con código de país, sin el 0 ni el 15. Por ejemplo, para un 376 412-3456 de Misiones: 5493764123456. Tu página de reservas lo muestra como botón para que el huésped te escriba."
           >
             <div className="relative">
               <IconoCampo icono={Phone} />
@@ -879,12 +882,6 @@ export default function PaginaConfiguracion() {
             </div>
           </Campo>
         </div>
-
-        <p className={`mt-6 ${CLASE_AVISO}`}>
-          Un mismo número no puede estar en dos hoteles de la plataforma. Si al
-          guardar te avisa que ya está en uso, es que quedó cargado en otra cuenta:
-          hay que liberarlo ahí primero.
-        </p>
       </Seccion>
 
       {/* ─── Guardado ─── */}

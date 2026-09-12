@@ -15,9 +15,9 @@ import { MARCA } from "@/lib/marca";
  *   - qué se guarda de cada persona     → src/db/schema.ts (tabla por tabla)
  *   - aislamiento entre hoteles         → src/db/index.ts (withTenant) y
  *                                         drizzle/siempre/aislamiento.sql. OJO:
- *                                         ese archivo pone RLS en 11 tablas de
+ *                                         ese archivo pone RLS en 10 tablas de
  *                                         dominio y deja AFUERA hoteles,
- *                                         usuarios, claves_api, tokens_password,
+ *                                         usuarios, tokens_password,
  *                                         limites_intentos, suscripciones y
  *                                         eventos_pago. La sección 7 lo dice.
  *   - contraseñas y sesión              → src/lib/auth.ts, src/lib/token.ts
@@ -172,9 +172,7 @@ export default function Privacidad() {
               <li>
                 No los vendemos, no los cedemos, no los usamos para publicidad,
                 no armamos perfiles y no entrenamos modelos de inteligencia
-                artificial con ellos. El chatbot de WhatsApp es una máquina de
-                estados escrita a mano: no manda las conversaciones a ningún
-                servicio de inteligencia artificial.
+                artificial con ellos.
               </li>
               <li>
                 No cruzamos datos entre hoteles. Cada alojamiento ve lo suyo y
@@ -264,7 +262,7 @@ export default function Privacidad() {
                 "Celular",
                 "Email (puede quedar vacío)",
                 "Patente del auto (puede quedar vacía)",
-                "Por qué canal entró: mostrador, sitio web o WhatsApp",
+                "Por qué canal entró: mostrador o sitio web",
                 "Fecha de alta",
               ]}
               uso={
@@ -316,37 +314,11 @@ export default function Privacidad() {
             />
 
             <Bloque
-              titulo="Conversación del chatbot de WhatsApp"
-              tabla="chat_sessions"
-              campos={[
-                "El número de WhatsApp desde el que escriben",
-                "En qué paso de la conversación está",
-                "Las fechas, la cantidad de personas y si hay mascota, según lo que dictó el huésped",
-                "La habitación que se le cotizó",
-                "El nombre y el DNI que el huésped dicta por chat",
-                "El identificador del último mensaje procesado",
-                "Si la conversación fue derivada a una persona del hotel",
-              ]}
-              uso={
-                "Sostener la conversación de una reserva por WhatsApp de una " +
-                "punta a la otra y no volver a preguntar lo que el huésped ya " +
-                "dijo. El identificador del último mensaje evita que un " +
-                "reintento cree dos reservas."
-              }
-              nota={
-                "El texto de los mensajes NO se guarda: solo el estado de la " +
-                "conversación y los datos de la lista. Los mensajes en sí " +
-                "pasan por la herramienta que conecta con WhatsApp, que no es " +
-                "parte de este sistema (ver la sección 9)."
-              }
-            />
-
-            <Bloque
               titulo="Historial de cambios de una reserva"
               tabla="auditoria_reservas"
               campos={[
                 "Qué se hizo: creada, editada, cancelada, check-out o pago",
-                "Qué usuario del hotel lo hizo, o si vino del sitio web, del chatbot o de un proceso automático",
+                "Qué usuario del hotel lo hizo, o si vino del sitio web o de un proceso automático",
                 "Qué campos cambiaron y qué valor tenían antes (puede incluir el nombre del huésped o importes)",
                 "Cuándo",
               ]}
@@ -374,8 +346,9 @@ export default function Privacidad() {
                 "Número de WhatsApp del alojamiento",
               ]}
               uso={
-                "Configurar el sistema y que el chatbot pueda decirle al " +
-                "huésped a dónde transferir la seña."
+                "Configurar el sistema y que la página pública de reservas " +
+                "pueda decirle al huésped a dónde transferir la seña y por " +
+                "dónde escribirle al hotel."
               }
             />
 
@@ -397,16 +370,15 @@ export default function Privacidad() {
             />
 
             <Bloque
-              titulo="Claves y tokens"
-              tabla="claves_api, tokens_password"
+              titulo="Enlaces para restablecer contraseña"
+              tabla="tokens_password"
               campos={[
-                "De las claves del chatbot: solo el hash, su nombre, cuándo se creó, cuándo se usó por última vez y si fue revocada",
-                "De los enlaces para restablecer contraseña: solo el hash del token, cuándo vence y si ya se usó",
+                "Solo el hash del token, cuándo vence y si ya se usó",
               ]}
               uso={
-                "Autenticar al chatbot y permitir recuperar una contraseña. " +
-                "Se guarda solo el hash: si esta información se filtrara, no " +
-                "alcanzaría para entrar a ninguna cuenta."
+                "Permitir recuperar una contraseña. Se guarda solo el hash: " +
+                "si esta información se filtrara, no alcanzaría para entrar " +
+                "a ninguna cuenta."
               }
             />
 
@@ -451,7 +423,7 @@ export default function Privacidad() {
               campos={[
                 "La dirección IP desde la que se intentó entrar, registrarse, recuperar la contraseña o confirmar el enlace de recuperación",
                 "El email con el que se intentó",
-                "El identificador del usuario que intentó cambiar su propia contraseña, y el del hotel que pidió una clave del chatbot",
+                "El identificador del usuario que intentó cambiar su propia contraseña",
                 "En el formulario de reservas del sitio web, el teléfono desde el que se reservó",
                 "En el buscador de disponibilidad del sitio web, la dirección IP de quien consulta (o sea, la de un huésped que ni siquiera reservó)",
                 "Cuántos intentos y desde cuándo",
@@ -503,10 +475,6 @@ export default function Privacidad() {
                 nombre, apellido, email, teléfono, fechas, cantidad de personas,
                 si viene con mascota y comentarios.
               </li>
-              <li>
-                <strong>De WhatsApp:</strong> lo que el huésped le dicta al
-                chatbot durante la conversación.
-              </li>
             </Lista>
             <P>
               No compramos bases de datos, no importamos contactos de ningún
@@ -551,8 +519,7 @@ export default function Privacidad() {
                 El sistema nunca le manda correos ni mensajes a los huéspedes.
               </strong>{" "}
               Todos los correos que salen van a la gente del hotel. Al huésped
-              le habla el hotel, por sus propios medios, o el chatbot dentro de
-              la conversación que él mismo empezó.
+              le habla el hotel, por sus propios medios.
             </P>
           </Seccion>
 
@@ -566,8 +533,8 @@ export default function Privacidad() {
               <li>
                 Sobre las tablas donde están los datos de los huéspedes y del
                 negocio —habitaciones, clientes, reservas, pedidos y sus ítems,
-                gastos, actividades, stock y sus movimientos, conversaciones del
-                chatbot e historial de cambios de las reservas— Postgres aplica{" "}
+                gastos, actividades, stock y sus movimientos e historial de
+                cambios de las reservas— Postgres aplica{" "}
                 <strong>Row Level Security</strong>: cada consulta solo puede ver
                 las filas del hotel que está fijado en esa transacción, aunque la
                 consulta se escriba mal.
@@ -586,9 +553,9 @@ export default function Privacidad() {
                   Hay tablas que quedan afuera de esa primera capa, y conviene
                   decirlo:
                 </strong>{" "}
-                las de los alojamientos y sus usuarios, las claves del chatbot,
-                los tokens de recuperación, los intentos de acceso y la
-                suscripción con sus eventos de pago. Están afuera porque se
+                las de los alojamientos y sus usuarios, los tokens de
+                recuperación, los intentos de acceso y la suscripción con sus
+                eventos de pago. Están afuera porque se
                 consultan <em>antes</em> de saber quién llama —el login busca un
                 email sin saber todavía a qué hotel pertenece—, así que ahí el
                 aislamiento lo sostiene una sola capa: el filtro por hotel
@@ -610,8 +577,8 @@ export default function Privacidad() {
                 para atender: reservas y calendario, clientes, stock, tarifas,
                 gastos y actividades, y cargan pedidos del restobar. No ven el
                 listado de facturación del restobar, la analítica del negocio, la
-                administración de usuarios, la configuración del hotel, las
-                claves del chatbot ni la suscripción.
+                administración de usuarios, la configuración del hotel ni la
+                suscripción.
               </li>
               <li>
                 <strong>Nosotros</strong>, para operar el servicio y resolver
@@ -764,26 +731,6 @@ export default function Privacidad() {
               }
             />
 
-            <Proveedor
-              nombre="La conexión con WhatsApp"
-              para="Recibe y manda los mensajes del chatbot."
-              detalle={
-                "Los mensajes del huésped pasan por WhatsApp y por la " +
-                "herramienta de automatización que los reenvía a nuestro " +
-                "sistema. Esa herramienta NO es parte de este servicio: " +
-                "nosotros recibimos el mensaje ya entregado y devolvemos el " +
-                "texto de la respuesta."
-              }
-              ubicacion={
-                <ADefinir>
-                  quién contrata y opera esa herramienta (n8n / Evolution API),
-                  dónde corre, qué guarda de las conversaciones y por cuánto
-                  tiempo. Si la contrata el hotel, es un proveedor suyo y no
-                  nuestro: hay que dejarlo dicho
-                </ADefinir>
-              }
-            />
-
             <P>
               <strong>Transferencias internacionales:</strong>{" "}
               <ADefinir>
@@ -810,13 +757,12 @@ export default function Privacidad() {
                 7).
               </li>
               <li>
-                De las claves del chatbot y de los enlaces de recuperación se
-                guarda solo el hash.
+                De los enlaces de recuperación se guarda solo el hash.
               </li>
               <li>
                 Hay límite de intentos en el ingreso, el registro, la
-                recuperación de contraseña, el cambio de contraseña, la emisión
-                de claves y el formulario de reservas del sitio web.
+                recuperación de contraseña, el cambio de contraseña y el
+                formulario de reservas del sitio web.
               </li>
               <li>
                 Las notificaciones de Mercado Pago se verifican con firma: si no

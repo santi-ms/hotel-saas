@@ -43,8 +43,7 @@ next-env.d.ts
 
 # respaldos de la base
 # Adentro hay datos personales de huéspedes (nombre, DNI, teléfono, correo),
-# hashes de contraseñas, hashes de las claves de API del chatbot y los datos
-# bancarios de cobro de cada hotel. Un respaldo commiteado por error queda en
+# hashes de contraseñas y los datos bancarios de cobro de cada hotel. Un respaldo commiteado por error queda en
 # el historial de git para siempre, incluso después de borrarlo.
 /respaldos/
 *.sql.parcial

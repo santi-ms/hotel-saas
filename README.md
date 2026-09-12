@@ -48,7 +48,7 @@ esquema sin dejar registro) hay que correr una vez
 
 `db:verificar` comprueba las cuatro cosas que sostienen el aislamiento y que
 pueden romperse sin tocar una línea de código: el rol sin `BYPASSRLS`, RLS
-activo y forzado en las 11 tablas de dominio, la policy de cada una, y la
+activo y forzado en las 10 tablas de dominio, la policy de cada una, y la
 restricción contra sobreventa. Sale con código 1 si algo falla, así que sirve
 en un script de despliegue. Correlo también contra producción:
 
@@ -77,7 +77,7 @@ Dos capas independientes. Si una falla, la otra contiene.
 transacción, así que el hotel de un request no puede filtrarse al siguiente
 cuando el pool reutiliza la conexión física.
 
-**2. Row Level Security — base de datos.** Las 11 tablas de dominio tienen
+**2. Row Level Security — base de datos.** Las 10 tablas de dominio tienen
 `ENABLE` + `FORCE ROW LEVEL SECURITY` con una policy que compara `hotel_id`
 contra esa variable. `FORCE` es lo que hace que aplique también al dueño de las
 tablas, que es el rol con el que se conecta la app — sin `FORCE` sería
@@ -107,7 +107,6 @@ filtra por tenant las volvería ilegibles.
 |---|---|
 | `usuarios` | El login busca por email antes de saber el hotel |
 | `hoteles` | Se lee para resolver el tenant y la configuración |
-| `claves_api` | Traduce la clave del chatbot a un `hotel_id` |
 | `limites_intentos` | El rate limit corre antes de identificar a nadie |
 | `tokens_password` | Valida un enlace que llegó por mail, sin sesión |
 
@@ -165,8 +164,8 @@ código. Ahora es por hotel, que es lo mínimo para vender fuera del país.
 
 **Hecho**
 
-- Esquema multi-tenant completo — 14 tablas, todas las de dominio con `hotel_id`
-- RLS con `FORCE` sobre las 11 tablas de dominio, más el rol `app_runtime`
+- Esquema multi-tenant completo — 17 tablas, todas las de dominio con `hotel_id`
+- RLS con `FORCE` sobre las 10 tablas de dominio, más el rol `app_runtime`
   sin `BYPASSRLS` (las dos cosas hacen falta; ver más arriba)
 - Restricción de exclusión contra la sobreventa, verificada con 6 pedidos
   simultáneos por la misma habitación: entra uno y los otros cinco reciben 409
@@ -176,7 +175,6 @@ código. Ahora es por hotel, que es lo mínimo para vender fuera del país.
 - **Las 15 pantallas del panel**, con las mismas rutas, el mismo menú por rol y
   la misma identidad visual
 - Checkout automático y vencimientos de suscripción como Vercel Crons
-- Chatbot de WhatsApp con resolución de hotel por clave de API
 - **Landing, registro, recuperación de contraseña y configuración del hotel**:
   un alojamiento se da de alta y se configura solo, sin intervención nuestra
 - **Cobro por suscripción con Mercado Pago**, con webhook idempotente y modo

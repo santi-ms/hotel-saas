@@ -709,8 +709,8 @@ function encabezado(info: InfoBase, tablas: Tabla[]): string {
 -- Migraciones .... ${info.migracionesAplicadas >= 0 ? `${info.migracionesAplicadas} aplicadas en la base` : "la base no lleva registro (db:push)"}, última en el repo: ${migracion}
 --
 -- ⚠️ DATOS PERSONALES. Adentro hay nombres, DNI, teléfonos y correos de
---    huéspedes, hashes de contraseñas, hashes de claves de API del chatbot y
---    los datos bancarios de cobro de cada hotel. No se sube al repositorio, no
+--    huéspedes, hashes de contraseñas y los datos bancarios de cobro de cada
+--    hotel. No se sube al repositorio, no
 --    se manda por chat y no se deja en una carpeta compartida sin cifrar.
 --
 -- CÓMO SE RESTAURA (el detalle está en docs/RESPALDOS.md)

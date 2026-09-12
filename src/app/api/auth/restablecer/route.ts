@@ -11,7 +11,7 @@ import { hashearTokenRecuperacion } from "@/lib/recuperacion";
 /*
  * Confirma el cambio de contraseña a partir del enlace del mail.
  *
- * `tokens_password` (como `usuarios` y `claves_api`) está fuera de RLS: esta
+ * `tokens_password` (como `usuarios`) está fuera de RLS: esta
  * consulta corre antes de que exista cualquier sesión, así que el filtro por
  * hash + vencimiento + uso va explícito acá, sin red de contención de
  * Postgres debajo.

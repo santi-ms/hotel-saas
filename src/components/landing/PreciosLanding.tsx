@@ -7,7 +7,7 @@ import { formatearMoneda } from "@/lib/moneda";
  * El precio, y qué entra por ese precio.
  *
  * LA COLUMNA DE LA DERECHA NO ES UNA LISTA DE CHECKS. Las aclaraciones
- * alineadas a la derecha —"80 mm", "requiere conexión", "sin límite"— son la
+ * alineadas a la derecha —"80 mm", "página incluida", "sin límite"— son la
  * parte que importa: dicen el límite de cada cosa en el mismo renglón donde se
  * la promete. Una lista de tildes verdes no informa nada; ésta sí.
  *
@@ -23,7 +23,6 @@ const INCLUIDO: { que: string; nota?: string }[] = [
   { que: "Restobar con ticket térmico", nota: "80 mm" },
   { que: "Stock, gastos y analítica" },
   { que: "Precios dinámicos por ocupación" },
-  { que: "Chatbot de WhatsApp", nota: "requiere conexión" },
   { que: "Reservas desde la web", nota: "página incluida" },
   { que: "Usuarios de recepción", nota: "sin límite" },
 ];

@@ -1,9 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 
 /*
- * Tokens de recuperación de contraseña. Mismo patrón que src/lib/claves-api.ts:
- * se guarda sólo el hash SHA-256 (ver src/db/schema.ts), nunca el
- * token en claro. Es aleatoriedad pura de 32 bytes, no una contraseña humana,
+ * Tokens de recuperación de contraseña. Se guarda sólo el hash SHA-256 (ver
+ * src/db/schema.ts), nunca el token en claro. Es aleatoriedad pura de 32 bytes, no una contraseña humana,
  * así que no hace falta pagar el costo de bcrypt para protegerlo.
  */
 
