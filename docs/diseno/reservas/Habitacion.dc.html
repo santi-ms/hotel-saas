@@ -1,0 +1,136 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+  <style>
+    body{margin:0;background:oklch(0.98 0.006 90);color:oklch(0.20 0.02 262);font-family:Onest,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-wrap:pretty}
+    a{color:oklch(0.42 0.08 190);text-decoration:none}a:hover{color:oklch(0.34 0.08 190)}
+    .rotulo{font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase}
+  </style>
+</helmet>
+<div style="width: 1440px; min-height: 900px; background: oklch(0.98 0.006 90); display: flex; flex-direction: column;">
+
+  <header style="background: #fff; border-bottom: 1px solid oklch(0.90 0.01 262);">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px;">
+      <div style="display: flex; flex-direction: column; gap: 2px;">
+        <p class="rotulo" style="margin: 0; color: oklch(0.42 0.08 190);">Reservas online</p>
+        <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: oklch(0.20 0.02 262);">Hotel Los Álamos</h1>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: oklch(0.55 0.02 262);">Sin registro · sin tarjeta · confirmación al instante</p>
+    </div>
+  </header>
+
+  <main style="max-width: 1120px; width: 100%; margin: 0 auto; padding: 40px 32px 56px; box-sizing: border-box; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 64px; flex-grow: 1;">
+
+    <aside style="display: flex; flex-direction: column; gap: 24px; align-self: start; position: sticky; top: 40px;">
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <p class="rotulo" style="margin: 0; color: oklch(0.55 0.02 262);">Tu estadía</p>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: oklch(0.48 0.02 262);">Lo que elegís va quedando acá. Podés cambiarlo hasta confirmar.</p>
+      </div>
+      <dl style="margin: 0; display: flex; flex-direction: column; border-top: 1px solid oklch(0.88 0.01 262);">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 0; border-bottom: 1px solid oklch(0.90 0.01 262);">
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <dt class="rotulo" style="color: oklch(0.55 0.02 262);">Fechas</dt>
+            <dd style="margin: 0; font-size: 15px; font-weight: 600; color: oklch(0.20 0.02 262);">Vie 20 → dom 22 de sep</dd>
+            <dd style="margin: 0; font-size: 13px; color: oklch(0.48 0.02 262);">2 noches</dd>
+          </div>
+          <a href="#" style="font-size: 13px; font-weight: 600; flex-shrink: 0;">Cambiar</a>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 16px 0; border-bottom: 1px solid oklch(0.90 0.01 262);">
+          <dt class="rotulo" style="color: oklch(0.55 0.02 262);">Huéspedes</dt>
+          <dd style="margin: 0; font-size: 15px; font-weight: 600; color: oklch(0.20 0.02 262);">2 personas</dd>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 16px 0; border-bottom: 1px solid oklch(0.90 0.01 262);">
+          <dt class="rotulo" style="color: oklch(0.55 0.02 262);">Habitación</dt>
+          <dd style="margin: 0; font-size: 15px; color: oklch(0.55 0.02 262);">Elegí una de la lista</dd>
+        </div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px 0;">
+          <dt class="rotulo" style="color: oklch(0.55 0.02 262);">Total</dt>
+          <dd style="margin: 0; font-size: 15px; color: oklch(0.55 0.02 262);">—</dd>
+        </div>
+      </dl>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: oklch(0.55 0.02 262);">El hotel te asigna una habitación de la categoría que elijas y te dice cuál en la confirmación.</p>
+    </aside>
+
+    <section style="max-width: 600px; display: flex; flex-direction: column; gap: 28px;">
+      <ol style="list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 12px;">
+        <li style="display: flex; align-items: center; gap: 10px;">
+          <span style="width: 28px; height: 28px; border-radius: 999px; background: oklch(0.42 0.08 190); color: #fff; display: grid; place-items: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+          <span style="font-size: 14px; font-weight: 500; color: oklch(0.48 0.02 262);">Fechas</span>
+        </li>
+        <li style="width: 40px; height: 1px; background: oklch(0.42 0.08 190);"></li>
+        <li style="display: flex; align-items: center; gap: 10px;">
+          <span style="width: 28px; height: 28px; border-radius: 999px; background: oklch(0.42 0.08 190); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center;">2</span>
+          <span style="font-size: 14px; font-weight: 600; color: oklch(0.20 0.02 262);">Habitación</span>
+        </li>
+        <li style="width: 40px; height: 1px; background: oklch(0.88 0.01 262);"></li>
+        <li style="display: flex; align-items: center; gap: 10px;">
+          <span style="width: 28px; height: 28px; border-radius: 999px; border: 1px solid oklch(0.88 0.01 262); color: oklch(0.55 0.02 262); font-size: 13px; font-weight: 700; display: grid; place-items: center;">3</span>
+          <span style="font-size: 14px; font-weight: 500; color: oklch(0.55 0.02 262);">Tus datos</span>
+        </li>
+      </ol>
+
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <h2 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: oklch(0.20 0.02 262);">3 opciones para esas fechas</h2>
+
+        <!-- Opción recomendada -->
+        <article style="background: #fff; border: 1px solid oklch(0.88 0.01 262); border-radius: 12px; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 24px;">
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <h3 style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em;">Doble</h3>
+              <span style="font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: oklch(0.42 0.08 190); background: oklch(0.72 0.11 190 / 0.14); padding: 4px 8px; border-radius: 999px;">La que mejor te queda</span>
+            </div>
+            <p style="margin: 0; font-size: 14px; color: oklch(0.48 0.02 262);">Hasta 2 personas · 3 disponibles</p>
+            <p style="margin: 0; font-size: 14px; line-height: 1.55; color: oklch(0.48 0.02 262);">Cama matrimonial, baño privado, ventilador de techo y vista al parque.</p>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; border-left: 1px solid oklch(0.90 0.01 262); padding-left: 24px;">
+            <p style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: oklch(0.45 0.11 68);">$ 168.000</p>
+            <p style="margin: 0; font-size: 13px; color: oklch(0.48 0.02 262); text-align: right;">2 noches · $ 84.000 por noche</p>
+            <div style="margin-top: 12px; height: 44px; padding: 0 18px; border-radius: 8px; background: oklch(0.42 0.08 190); color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px;">Elegir<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></div>
+          </div>
+        </article>
+
+        <article style="background: #fff; border: 1px solid oklch(0.88 0.01 262); border-radius: 12px; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 24px;">
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <h3 style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em;">Familiar</h3>
+            <p style="margin: 0; font-size: 14px; color: oklch(0.48 0.02 262);">Hasta 4 personas · 1 disponible</p>
+            <p style="margin: 0; font-size: 14px; line-height: 1.55; color: oklch(0.48 0.02 262);">Una matrimonial y dos individuales, baño privado y heladera.</p>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; border-left: 1px solid oklch(0.90 0.01 262); padding-left: 24px;">
+            <p style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: oklch(0.45 0.11 68);">$ 246.000</p>
+            <p style="margin: 0; font-size: 13px; color: oklch(0.48 0.02 262); text-align: right;">2 noches · $ 123.000 por noche</p>
+            <div style="margin-top: 12px; height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid oklch(0.88 0.01 262); background: #fff; color: oklch(0.20 0.02 262); font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px;">Elegir<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></div>
+          </div>
+        </article>
+
+        <article style="background: #fff; border: 1px solid oklch(0.88 0.01 262); border-radius: 12px; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 24px;">
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <h3 style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em;">Suite</h3>
+            <p style="margin: 0; font-size: 14px; color: oklch(0.48 0.02 262);">Hasta 2 personas · 2 disponibles</p>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; border-left: 1px solid oklch(0.90 0.01 262); padding-left: 24px;">
+            <p style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: oklch(0.45 0.11 68);">$ 320.000</p>
+            <p style="margin: 0; font-size: 13px; color: oklch(0.48 0.02 262); text-align: right;">2 noches · $ 160.000 por noche</p>
+            <div style="margin-top: 12px; height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid oklch(0.88 0.01 262); background: #fff; color: oklch(0.20 0.02 262); font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px;">Elegir<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top: 1px solid oklch(0.90 0.01 262); background: #fff;">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 16px 32px; display: flex; justify-content: space-between; gap: 24px; font-size: 12px; color: oklch(0.55 0.02 262);">
+      <p style="margin: 0;">Reservas en línea de Hotel Los Álamos. Las consultas por fuera de la reserva las responde el hotel.</p>
+      <p style="margin: 0;">Página de reservas por Noctel</p>
+    </div>
+  </footer>
+</div>
+</x-dc>
+</body>
+</html>
