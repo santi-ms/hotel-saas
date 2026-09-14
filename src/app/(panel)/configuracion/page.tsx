@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { EnlaceReservas } from "@/components/EnlaceReservas";
 import { Skeleton } from "@/components/Skeleton";
 import { useToast } from "@/components/Toast";
 import { api, mensajeDeError, ErrorApiCliente } from "@/lib/cliente-api";
@@ -38,6 +39,8 @@ import { formatearMoneda } from "@/lib/moneda";
 type Configuracion = {
   nombre: string;
   slug: string;
+  /** La página pública de reservas, completa; la arma el servidor. */
+  urlReservas: string;
   zonaHoraria: string;
   moneda: string;
   extraMascotaPorNoche: number;
@@ -661,12 +664,22 @@ export default function PaginaConfiguracion() {
           )}
         </div>
 
-        <div className="mt-6 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-600 space-y-1">
+        {/*
+          Antes acá decía "Identificador público: hotel-los-alamos — es el
+          nombre con el que tu página web le pide disponibilidad al sistema".
+          Era del sistema original, donde el hotel tenía sitio propio. Acá la
+          página la hospedamos nosotros y lo que el dueño necesita es la
+          dirección entera para compartir, no el pedazo del medio.
+        */}
+        <div className="mt-6">
+          <EnlaceReservas url={config.urlReservas} />
+        </div>
+
+        <div className="mt-4 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-600 space-y-1">
           <p>
-            <span className="font-medium text-slate-700">Identificador público:</span>{" "}
-            <span className="font-mono">{config.slug}</span> — es el nombre con el
-            que tu página web le pide disponibilidad al sistema. No se cambia desde
-            acá: si cambiara, tu web dejaría de encontrar al hotel.
+            La parte <span className="font-mono">{config.slug}</span> de esa
+            dirección no se cambia desde acá: si cambiara, los enlaces que ya
+            compartiste dejarían de funcionar.
           </p>
           {/*
            * Acá se mostraba `hoteles.plan`, que es un enum trial/basico/pro.

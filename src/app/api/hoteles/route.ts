@@ -3,6 +3,8 @@ import { z } from "zod";
 import type { TenantDb } from "@/db";
 import { hoteles } from "@/db/schema";
 import { rutaProtegida, ErrorApi } from "@/lib/api";
+import type { NextRequest } from "next/server";
+import { urlReservasDe } from "@/lib/url-publica";
 
 /*
  * Configuración del hotel de la sesión.
@@ -53,7 +55,7 @@ const columnasConfiguracion = {
   whatsappNumero: hoteles.whatsappNumero,
 };
 
-async function leerConfiguracion(tx: TenantDb, hotelId: string) {
+async function leerConfiguracion(req: NextRequest, tx: TenantDb, hotelId: string) {
   const [hotel] = await tx
     .select(columnasConfiguracion)
     .from(hoteles)
@@ -62,7 +64,12 @@ async function leerConfiguracion(tx: TenantDb, hotelId: string) {
     .limit(1);
 
   if (!hotel) throw new ErrorApi("Hotel no encontrado", 404);
-  return hotel;
+
+  // La dirección completa de la página pública de reservas, armada acá y no
+  // en el navegador: el navegador sólo conoce el host por el que entró, y si
+  // el dueño abrió el panel por el alias *.vercel.app, esa sería la dirección
+  // que copiaría y compartiría. APP_URL es la del dominio propio.
+  return { ...hotel, urlReservas: urlReservasDe(req, hotel.slug) };
 }
 
 /* ─────────── VALIDACIÓN ─────────── */
@@ -246,7 +253,7 @@ function errorPostgresDe(error: unknown): ErrorPostgres | null {
 /* ─────────── RUTAS ─────────── */
 
 export const GET = rutaProtegida(
-  async ({ sesion, tx }) => leerConfiguracion(tx, sesion.hotelId),
+  async ({ req, sesion, tx }) => leerConfiguracion(req, tx, sesion.hotelId),
   { soloDueño: true },
 );
 
@@ -288,7 +295,7 @@ export const PATCH = rutaProtegida(
     // Drizzle rechaza un set() sin columnas, y un body sin cambios no es un
     // error del usuario: se devuelve lo que hay.
     if (Object.keys(cambios).length === 0) {
-      return leerConfiguracion(tx, sesion.hotelId);
+      return leerConfiguracion(req, tx, sesion.hotelId);
     }
 
     try {

@@ -1,12 +1,13 @@
 import { eq } from "drizzle-orm";
 import { hoteles } from "@/db/schema";
 import { rutaProtegida } from "@/lib/api";
+import { urlReservasDe } from "@/lib/url-publica";
 
 /**
  * Quién soy y en qué hotel estoy. El frontend lo llama al montar para saber si
  * la cookie sigue viva y qué mostrar según el rol.
  */
-export const GET = rutaProtegida(async ({ sesion, tx, acceso }) => {
+export const GET = rutaProtegida(async ({ req, sesion, tx, acceso }) => {
   const [hotel] = await tx
     .select({
       id: hoteles.id,
@@ -25,7 +26,9 @@ export const GET = rutaProtegida(async ({ sesion, tx, acceso }) => {
       email: sesion.email,
       rol: sesion.rol,
     },
-    hotel,
+    // urlReservas: la página pública del hotel, completa. La muestra el
+    // tablero del dueño apenas entra, que es cuando la necesita compartir.
+    hotel: hotel && { ...hotel, urlReservas: urlReservasDe(req, hotel.slug) },
     // El panel lo usa para el aviso de arriba y para no ofrecer botones que
     // el servidor va a rechazar con 402. El bloqueo real es del servidor: esto
     // es para no hacerle perder el tiempo a la recepción.

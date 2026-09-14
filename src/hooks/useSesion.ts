@@ -33,6 +33,8 @@ export type SesionCliente = {
     id: string;
     nombre: string;
     slug: string;
+    /** La página pública de reservas, completa, lista para compartir. */
+    urlReservas: string;
     moneda: string;
     zonaHoraria: string;
   };
