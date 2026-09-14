@@ -175,7 +175,16 @@
  * --tinta-turquesa y --tinta-ambar.
  * ═══════════════════════════════════════════════════════════════════ */
 
-.landing {
+/*
+ * `.publico` es la página de reservas de cada hotel (src/app/h/[slug]/…):
+ * la ve el huésped, no la recepción, y habla la misma lengua visual que la
+ * landing —Onest, crema, tinta, turquesa para la acción, ámbar para la
+ * plata— y no la del panel. Comparte los tokens y las tres reglas de abajo;
+ * lo demás (.mano, .cifra, el muestrario, el marco del panel) es de la
+ * landing sola.
+ */
+.landing,
+.publico {
   /* Superficies oscuras */
   --noche: oklch(0.21 0.03 262);
   --noche-honda: oklch(0.17 0.025 262);
@@ -224,12 +233,14 @@
  * y no de @layer utilities, le gana a cualquier utilidad sin importar la
  * especificidad. Excluirla es la única forma de que ahí manden las clases.
  */
-.landing :is(h1, h2, h3):not(.marco-panel *) {
+.landing :is(h1, h2, h3):not(.marco-panel *),
+.publico :is(h1, h2, h3) {
   color: var(--tinta);
   text-wrap: balance;
 }
 
-.landing p:not(.marco-panel *) {
+.landing p:not(.marco-panel *),
+.publico p {
   text-wrap: pretty;
 }
 
@@ -244,7 +255,8 @@
 }
 
 /* La etiqueta chica de arriba de una sección. */
-.landing .rotulo {
+.landing .rotulo,
+.publico .rotulo {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.13em;
@@ -278,7 +290,9 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .landing a,
-  .landing button {
+  .landing button,
+  .publico a,
+  .publico button {
     transition:
       background-color 0.2s ease-out,
       color 0.2s ease-out,

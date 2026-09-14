@@ -33,6 +33,7 @@ import {
   PasoResultados,
   Progreso,
 } from "./pasos";
+import { PanelEstadia } from "./PanelEstadia";
 
 /*
  * La página de reservas del hotel, vista por un huésped a las once de la noche
@@ -419,70 +420,104 @@ export function Reservar({ slug }: { slug: string }) {
 
   /* ── pintura ── */
 
+  /*
+   * DOS COLUMNAS EN ESCRITORIO, UNA EN CELULAR. A la izquierda, "Tu estadía":
+   * lo que el huésped va eligiendo, siempre a la vista, con un "Cambiar" en
+   * cada cosa. A la derecha, el paso. En celular ese panel no entra y lo
+   * reemplaza el Resumen compacto de cada paso (ver pasos.tsx).
+   *
+   * En el paso 1 el panel muestra el formulario en vivo (lo que está eligiendo
+   * ahora); de ahí en adelante muestra `buscadas`, que es lo que produjo los
+   * precios en pantalla, para que nunca diga una fecha y cotice otra.
+   */
+  const busquedaParaElPanel = paso === "fechas" ? busqueda : (buscadas ?? busqueda);
+
   return (
-    <div className="min-h-screen bg-surface flex flex-col">
+    <div className="publico min-h-screen flex flex-col" style={{ background: "var(--crema)" }}>
       <Cabecera nombre={hotel?.nombre ?? null} cargando={!hotelResuelto} />
 
-      {!hotelInexistente && paso !== "listo" ? <Progreso paso={paso} /> : null}
-
-      <main className="flex-1 max-w-lg w-full mx-auto px-4 py-5">
-        {hotelInexistente ? (
-          <HotelInexistente />
-        ) : paso === "fechas" ? (
-          <PasoFechas
-            busqueda={busqueda}
-            hoy={hoy}
-            onCambio={cambiarBusqueda}
-            onBuscar={buscar}
-            buscando={buscando}
-            error={errorBusqueda}
-          />
-        ) : paso === "habitacion" && disponibilidad && buscadas ? (
-          <PasoResultados
-            busqueda={buscadas}
-            disponibilidad={disponibilidad}
-            opciones={opciones}
+      <main className="flex-1 w-full max-w-[1120px] mx-auto px-5 sm:px-8 py-5 lg:py-10 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-16 lg:items-start">
+        {!hotelInexistente ? (
+          <PanelEstadia
+            paso={paso}
+            busqueda={busquedaParaElPanel}
+            opcion={opcionElegida}
+            reserva={reserva}
             moneda={moneda}
             onCambiarFechas={volverAFechas}
-            onElegir={elegir}
-          />
-        ) : paso === "datos" && opcionElegida && buscadas ? (
-          <PasoDatos
-            busqueda={buscadas}
-            opcion={opcionElegida}
-            moneda={moneda}
-            datos={datos}
-            onCambio={(cambio) => {
-              setDatos((previos) => ({ ...previos, ...cambio }));
-              setErrorReserva(null);
-            }}
-            onConfirmar={confirmar}
-            onVolver={() => irA("habitacion")}
-            enviando={enviando}
-            error={errorReserva}
-          />
-        ) : paso === "listo" && reserva ? (
-          <PasoConfirmacion
-            reserva={reserva}
-            cotizacion={cotizacion}
-            pago={pago}
-            contacto={hotel?.contacto ?? null}
-            nombreHotel={hotel?.nombre ?? null}
-            moneda={moneda}
-            onOtraReserva={otraReserva}
+            onCambiarHabitacion={() => irA("habitacion")}
           />
         ) : (
-          // Solo se llega acá en el parpadeo entre que cambia el paso y el
-          // efecto corrige la URL.
-          <Aviso>Volvé a empezar la búsqueda.</Aviso>
+          <div className="hidden lg:block" aria-hidden="true" />
         )}
+
+        <div className="max-w-[600px] space-y-6 lg:space-y-7">
+          {!hotelInexistente && paso !== "listo" ? <Progreso paso={paso} /> : null}
+
+          {hotelInexistente ? (
+            <HotelInexistente />
+          ) : paso === "fechas" ? (
+            <PasoFechas
+              busqueda={busqueda}
+              hoy={hoy}
+              onCambio={cambiarBusqueda}
+              onBuscar={buscar}
+              buscando={buscando}
+              error={errorBusqueda}
+            />
+          ) : paso === "habitacion" && disponibilidad && buscadas ? (
+            <PasoResultados
+              busqueda={buscadas}
+              disponibilidad={disponibilidad}
+              opciones={opciones}
+              moneda={moneda}
+              onCambiarFechas={volverAFechas}
+              onElegir={elegir}
+            />
+          ) : paso === "datos" && opcionElegida && buscadas ? (
+            <PasoDatos
+              busqueda={buscadas}
+              opcion={opcionElegida}
+              moneda={moneda}
+              datos={datos}
+              onCambio={(cambio) => {
+                setDatos((previos) => ({ ...previos, ...cambio }));
+                setErrorReserva(null);
+              }}
+              onConfirmar={confirmar}
+              onVolver={() => irA("habitacion")}
+              enviando={enviando}
+              error={errorReserva}
+            />
+          ) : paso === "listo" && reserva ? (
+            <PasoConfirmacion
+              reserva={reserva}
+              cotizacion={cotizacion}
+              pago={pago}
+              contacto={hotel?.contacto ?? null}
+              nombreHotel={hotel?.nombre ?? null}
+              moneda={moneda}
+              onOtraReserva={otraReserva}
+            />
+          ) : (
+            // Solo se llega acá en el parpadeo entre que cambia el paso y el
+            // efecto corrige la URL.
+            <Aviso>Volvé a empezar la búsqueda.</Aviso>
+          )}
+        </div>
       </main>
 
-      <footer className="max-w-lg w-full mx-auto px-4 pb-8 pt-2">
-        <p className="text-xs text-outline text-center leading-relaxed">
-          Reservas en línea de {hotel?.nombre ?? "este alojamiento"}. Las
-          consultas por fuera de la reserva las responde el hotel.
-        </p>
+      <footer className="bg-white border-t border-[var(--linea)]">
+        <div
+          className="max-w-[1120px] mx-auto px-5 sm:px-8 py-4 flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-6 text-xs"
+          style={{ color: "var(--tinta-suave)" }}
+        >
+          <p>
+            Reservas en línea de {hotel?.nombre ?? "este alojamiento"}. Las
+            consultas por fuera de la reserva las responde el hotel.
+          </p>
+          <p className="shrink-0">Página de reservas por Noctel</p>
+        </div>
       </footer>
     </div>
   );

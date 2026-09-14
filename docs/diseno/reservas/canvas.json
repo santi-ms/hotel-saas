@@ -1,0 +1,71 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "title": "Mostrador — Fechas",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "Habitacion.dc.html",
+      "title": "Mostrador — Habitación",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900
+    },
+    {
+      "file": "Confirmacion.dc.html",
+      "title": "Mostrador — Confirmación",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1180
+    },
+    {
+      "file": "Movil.dc.html",
+      "title": "Mostrador — Celular",
+      "x": 0,
+      "y": 1340,
+      "w": 390,
+      "h": 1100
+    },
+    {
+      "file": "AlternativaFicha.dc.html",
+      "title": "Alternativa A — Ficha",
+      "x": 520,
+      "y": 1340,
+      "w": 720,
+      "h": 900
+    },
+    {
+      "file": "AlternativaPostal.dc.html",
+      "title": "Alternativa C — Postal",
+      "x": 1340,
+      "y": 1340,
+      "w": 720,
+      "h": 900
+    }
+  ],
+  "annotations": [
+    {
+      "id": "direccion",
+      "x": 0,
+      "y": -220,
+      "w": 620,
+      "text": "Dirección elegida: MOSTRADOR.\nLa página es el mostrador del hotel, no un formulario del sistema. Misma familia visual que la landing de Noctel (Onest, crema, tinta, turquesa para la acción, ámbar para la plata), no la del panel.\n\nEn escritorio: dos columnas. A la izquierda \"Tu estadía\", que se va llenando paso a paso y siempre dice dónde estás y cuánto va. A la derecha, el paso.\nEn celular: una columna, el resumen arriba del paso, pasos numerados compactos.\n\nLas alternativas de abajo son bocetos: A es lo de hoy prolijo; C necesita foto, descripción y ubicación del hotel, que no existen como datos todavía."
+    },
+    {
+      "id": "datos",
+      "x": 1520,
+      "y": -140,
+      "w": 420,
+      "text": "Datos de ejemplo: Hotel Los Álamos, Doble a $84.000 la noche (el precio dinámico al 80 % de ocupación que usa toda la landing), 2 noches, Ana Pérez, código HLA-4F7K, seña 50 %."
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
