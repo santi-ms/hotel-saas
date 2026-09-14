@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AccionesTopbar } from "@/components/CabeceraPanel";
 import { Skeleton } from "@/components/Skeleton";
 import { useSesion } from "@/hooks/useSesion";
+import { EnlaceReservas } from "@/components/EnlaceReservas";
 import { api, mensajeDeError } from "@/lib/cliente-api";
 import { formatearMoneda } from "@/lib/moneda";
 import { hoyEn } from "@/lib/fechas";
@@ -223,6 +224,15 @@ export default function PanelDueño() {
             </button>
           </div>
         )}
+
+        {/*
+          Arriba de los números, no abajo: es lo primero que ve el dueño
+          después de registrarse, y en ese momento lo único que tiene para
+          hacer es compartir esta dirección. Cuando el hotel ya está andando
+          pasa a ser una tarjeta más, que es el costo aceptable de que el
+          primer día esté donde tiene que estar.
+        */}
+        {hotel && <EnlaceReservas url={hotel.urlReservas} />}
 
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {tarjetas.map((tarjeta) => (
