@@ -29,8 +29,8 @@ import {
  *      viene a evitar.
  *
  * LO MÍNIMO, Y NADA MÁS
- * De la fila `hoteles` salen cuatro cosas: nombre, moneda y —condicionado— los
- * tres datos de cobro. No salen el id, el plan, la zona horaria, el número de
+ * De la fila `hoteles` salen cinco cosas: nombre, moneda, si recibe mascotas
+ * y —condicionado— los tres datos de cobro. No salen el id, el plan, la zona horaria, el número de
  * WhatsApp, el porcentaje de seña ni el recargo por mascota. La moneda entra
  * porque los precios de disponibilidad son números pelados: sin ella un hotel
  * brasileño mostraría reales formateados como pesos.
@@ -108,7 +108,15 @@ export const GET = rutaPublica(async (req) => {
       : null;
 
     return NextResponse.json(
-      { nombre: hotel.nombre, moneda: hotel.moneda, pago, contacto },
+      // aceptaMascotas sale siempre, sin código: es lo que decide si la página
+      // le ofrece al huésped la casilla "Viajo con mascota" en el paso 1.
+      {
+        nombre: hotel.nombre,
+        moneda: hotel.moneda,
+        aceptaMascotas: hotel.aceptaMascotas,
+        pago,
+        contacto,
+      },
       // Los datos de cobro no pueden quedar en ninguna cache intermedia, y el
       // nombre tampoco vale el riesgo de servirse cruzado entre slugs.
       { headers: { "Cache-Control": "no-store" } },

@@ -43,6 +43,7 @@ type Configuracion = {
   urlReservas: string;
   zonaHoraria: string;
   moneda: string;
+  aceptaMascotas: boolean;
   extraMascotaPorNoche: number;
   porcentajeSena: number;
   horaCheckout: number;
@@ -57,6 +58,7 @@ type Cambios = Partial<{
   nombre: string;
   zonaHoraria: string;
   moneda: string;
+  aceptaMascotas: boolean;
   extraMascotaPorNoche: number;
   porcentajeSena: number;
   horaCheckout: number;
@@ -75,6 +77,7 @@ type Formulario = {
   nombre: string;
   zonaHoraria: string;
   moneda: string;
+  aceptaMascotas: boolean;
   extraMascotaPorNoche: string;
   /** En porcentaje (50), no en fracción: es lo que entiende el dueño. */
   porcentajeSena: string;
@@ -145,6 +148,7 @@ function aFormulario(config: Configuracion): Formulario {
     nombre: config.nombre,
     zonaHoraria: config.zonaHoraria,
     moneda: config.moneda,
+    aceptaMascotas: config.aceptaMascotas,
     extraMascotaPorNoche: String(config.extraMascotaPorNoche),
     // 0.5 → "50". El toFixed evita que un 0.07 termine en "7.000000000000001".
     porcentajeSena: String(Number((config.porcentajeSena * 100).toFixed(2))),
@@ -201,6 +205,10 @@ function cambiosDe(form: Formulario, config: Configuracion): Cambios {
 
   if (form.zonaHoraria !== config.zonaHoraria) cambios.zonaHoraria = form.zonaHoraria;
   if (form.moneda !== config.moneda) cambios.moneda = form.moneda;
+
+  if (form.aceptaMascotas !== config.aceptaMascotas) {
+    cambios.aceptaMascotas = form.aceptaMascotas;
+  }
 
   const extra = Number(form.extraMascotaPorNoche);
   if (extra !== config.extraMascotaPorNoche) cambios.extraMascotaPorNoche = extra;
@@ -460,7 +468,7 @@ export default function PaginaConfiguracion() {
 
   /* ── acciones ── */
 
-  const cambiarCampo = (campo: keyof Formulario, valor: string) => {
+  const cambiarCampo = (campo: keyof Formulario, valor: string | boolean) => {
     setForm((previo) => (previo ? { ...previo, [campo]: valor } : previo));
   };
 
@@ -742,10 +750,39 @@ export default function PaginaConfiguracion() {
             </div>
           </Campo>
 
+          {/*
+            Antes no existía el interruptor: la página de reservas le ofrecía
+            "Viajo con mascota" a los huéspedes de todos los hoteles, porque el
+            sistema original era de uno solo que sí las recibía. La mayoría no.
+            Apagado, la casilla no aparece y el servidor rechaza una reserva
+            que venga con mascota igual.
+          */}
+          <label
+            className="md:col-span-2 flex items-start gap-3 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5"
+          >
+            <input
+              type="checkbox"
+              className="mt-0.5 w-5 h-5 accent-primary-container"
+              checked={form.aceptaMascotas}
+              onChange={(e) => cambiarCampo("aceptaMascotas", e.target.checked)}
+              disabled={guardando}
+            />
+            <span>
+              <span className="block text-sm font-semibold text-slate-800">
+                Recibimos mascotas
+              </span>
+              <span className="block text-xs text-slate-500 mt-0.5">
+                Prendido, tu página de reservas le pregunta al huésped si viaja con
+                mascota y le suma el extra de abajo. Apagado, ni se lo pregunta.
+              </span>
+            </span>
+          </label>
+
+          {form.aceptaMascotas ? (
           <Campo
             id="config-mascota"
             etiqueta="Extra por mascota, por noche"
-            ayuda="Se suma una vez por cada noche cuando el huésped avisa en tu página de reservas que viene con mascota."
+            ayuda="Se suma una vez por cada noche cuando el huésped avisa en tu página de reservas que viene con mascota. Cero si no cobrás extra."
           >
             <div className="relative">
               <IconoCampo icono={PawPrint} />
@@ -762,6 +799,7 @@ export default function PaginaConfiguracion() {
               />
             </div>
           </Campo>
+          ) : null}
 
           <Campo
             id="config-checkout"

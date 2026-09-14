@@ -118,6 +118,12 @@ export const hoteles = pgTable(
 
     /* ── Parámetros de negocio que en el original eran constantes ── */
 
+    // Si el hotel recibe mascotas. En el original no existía porque era un
+    // solo hotel que sí las recibía, y el port arrastró eso: la página de
+    // reservas le ofrecía "Viajo con mascota" a los huéspedes de cualquier
+    // hotel. La mayoría no las acepta, así que el default es false y la
+    // casilla sólo aparece cuando el hotel lo prende en Configuración.
+    aceptaMascotas: boolean("acepta_mascotas").notNull().default(false),
     // Recargo por mascota. En el original: 7000 hardcodeado en hotel.py:2995
     // y repetido en availability_service.py. Ojo con la semántica: el endpoint
     // web lo cobraba por estadía y el bot por noche. Acá es POR NOCHE, que es

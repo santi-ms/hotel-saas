@@ -167,6 +167,12 @@ export const POST = rutaPublica(async (req) => {
       email: datos.email,
     });
 
+    // La casilla no se muestra si el hotel no recibe mascotas, pero el POST
+    // lo puede mandar cualquiera: la regla vive acá, no en la pantalla.
+    if (datos.pet && !hotel.aceptaMascotas) {
+      throw new ErrorApi("Este alojamiento no recibe mascotas.", 422);
+    }
+
     const noches = nochesEntre(checkin, checkout);
     const precioPorNoche = elegida.precio;
 
