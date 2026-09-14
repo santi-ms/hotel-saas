@@ -46,6 +46,7 @@ const columnasConfiguracion = {
   slug: hoteles.slug,
   zonaHoraria: hoteles.zonaHoraria,
   moneda: hoteles.moneda,
+  aceptaMascotas: hoteles.aceptaMascotas,
   extraMascotaPorNoche: hoteles.extraMascotaPorNoche,
   porcentajeSena: hoteles.porcentajeSena,
   horaCheckout: hoteles.horaCheckout,
@@ -200,6 +201,7 @@ const ConfiguracionEditada = z.object({
     .regex(/^[A-Z]{3}$/, "La moneda se escribe con su código de 3 letras: ARS, USD, BRL…")
     .optional(),
 
+  aceptaMascotas: z.boolean().optional(),
   extraMascotaPorNoche: z
     .number()
     .min(0, "El extra por mascota no puede ser negativo")
@@ -278,6 +280,9 @@ export const PATCH = rutaProtegida(
     if (datos.nombre !== undefined) cambios.nombre = datos.nombre;
     if (datos.zonaHoraria !== undefined) cambios.zonaHoraria = datos.zonaHoraria;
     if (datos.moneda !== undefined) cambios.moneda = datos.moneda;
+    if (datos.aceptaMascotas !== undefined) {
+      cambios.aceptaMascotas = datos.aceptaMascotas;
+    }
     if (datos.extraMascotaPorNoche !== undefined) {
       cambios.extraMascotaPorNoche = datos.extraMascotaPorNoche;
     }

@@ -257,12 +257,20 @@ export function Resumen({
 export function PasoFechas({
   busqueda,
   hoy,
+  aceptaMascotas,
   onCambio,
   onBuscar,
   buscando,
   error,
 }: {
   busqueda: Busqueda;
+  /**
+   * Si el hotel recibe mascotas. La casilla "Viajo con mascota" aparece sólo
+   * cuando es true; con false, o mientras la configuración del hotel no llegó,
+   * no se ofrece: ofrecer una opción que el hotel no acepta y rechazarla en
+   * el último paso es peor que no ofrecerla.
+   */
+  aceptaMascotas: boolean;
   /**
    * Hoy en el reloj del huésped, o "" hasta que el componente montó.
    *
@@ -403,6 +411,7 @@ export function PasoFechas({
             <p className={AYUDA}>Contá bebés y chicos: define qué habitación entra.</p>
           </div>
 
+          {aceptaMascotas ? (
           <label
             className="flex items-center gap-3 cursor-pointer rounded-xl px-4 py-3.5 border border-[var(--linea-fuerte)]"
             style={{ background: "var(--crema)" }}
@@ -418,6 +427,7 @@ export function PasoFechas({
               Viajo con mascota
             </span>
           </label>
+          ) : null}
         </div>
       </section>
 

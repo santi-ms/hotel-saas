@@ -82,6 +82,8 @@ export type DatosPago = {
 export type HotelPublico = {
   nombre: string;
   moneda: string;
+  /** Si el hotel recibe mascotas. Sin esto la página no ofrece la casilla. */
+  aceptaMascotas: boolean;
   pago: DatosPago | null;
   /* WhatsApp del hotel. Llega solo con un codigo de confirmacion valido, igual
      que los datos de cobro: es el canal para el huesped que ya reservo. */

@@ -50,6 +50,13 @@
       "when": 1789254691221,
       "tag": "0006_sacar_chatbot",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1789404812434,
+      "tag": "0007_acepta_mascotas",
+      "breakpoints": true
     }
   ]
 }

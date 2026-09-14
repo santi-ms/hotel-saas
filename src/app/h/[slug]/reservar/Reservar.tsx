@@ -460,6 +460,7 @@ export function Reservar({ slug }: { slug: string }) {
             <PasoFechas
               busqueda={busqueda}
               hoy={hoy}
+              aceptaMascotas={hotel?.aceptaMascotas ?? false}
               onCambio={cambiarBusqueda}
               onBuscar={buscar}
               buscando={buscando}
