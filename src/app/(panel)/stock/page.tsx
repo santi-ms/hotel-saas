@@ -72,8 +72,7 @@ import { api, mensajeDeError } from "@/lib/cliente-api";
 
 /* ─────────── contratos de la API ─────────── */
 
-const CATEGORIAS = ["bebidas", "comidas"] as const;
-type CategoriaStock = (typeof CATEGORIAS)[number];
+type CategoriaStock = "bebidas" | "comidas";
 
 type TipoMovimiento = "entrada" | "salida" | "ajuste" | "venta";
 
