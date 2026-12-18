@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
-import { Caveat, Inter, Onest } from "next/font/google";
+import localFont from "next/font/local";
 import { ProveedorToast } from "@/components/Toast";
 import { MARCA } from "@/lib/marca";
 import "./globals.css";
 /*
- * Inter viene por next/font en vez de por un <link> a Google Fonts como en el
- * original: se auto-hospeda en el build, así que no hay request a un tercero ni
- * el parpadeo de texto sin estilo mientras baja la fuente.
+ * Las tipografías viven en el repo (src/app/fonts, versiones variables con
+ * subset latino, licencia OFL al lado) y se cargan con next/font/local: no hay
+ * request a un tercero ni el parpadeo de texto sin estilo mientras baja la
+ * fuente, y el build no depende de poder descargar nada de Google Fonts.
  */
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-inter",
   display: "swap",
 });
@@ -31,16 +32,16 @@ const inter = Inter({
  * Caveat es de uso en la landing y nada más. Nunca en párrafos: manuscrita en
  * texto corrido es ilegible.
  */
-const caveat = Caveat({
-  subsets: ["latin"],
-  weight: ["600", "700"],
+const caveat = localFont({
+  src: "./fonts/caveat-latin-wght-normal.woff2",
+  weight: "400 700",
   variable: "--font-mano",
   display: "swap",
 });
 
-const onest = Onest({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const onest = localFont({
+  src: "./fonts/onest-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-cuerpo",
   display: "swap",
 });
