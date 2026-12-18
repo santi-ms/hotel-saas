@@ -1,4 +1,7 @@
-# Hotel SaaS
+# Noctel: notas de arquitectura
+
+Notas técnicas del proyecto: por qué cada decisión es como es. La
+presentación general está en el [README](../README.md).
 
 Versión multi-tenant del sistema de gestión hotelera, para vender como servicio
 a varios alojamientos.
