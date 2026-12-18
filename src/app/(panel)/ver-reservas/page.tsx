@@ -540,9 +540,15 @@ export default function PaginaVerReservas() {
     });
   }, [reservas, filtroTexto, filtroEstado, filtroFecha, hoy]);
 
-  useEffect(() => {
+  // Al cambiar cualquier filtro se vuelve a la primera página. Se ajusta
+  // durante el render, comparando con los filtros anteriores, en vez de en un
+  // efecto que pintaría primero la página vieja.
+  const filtrosActuales = `${filtroTexto}\u0000${filtroEstado}\u0000${filtroFecha}`;
+  const [filtrosPrevios, setFiltrosPrevios] = useState(filtrosActuales);
+  if (filtrosActuales !== filtrosPrevios) {
+    setFiltrosPrevios(filtrosActuales);
     setPaginaPedida(1);
-  }, [filtroTexto, filtroEstado, filtroFecha]);
+  }
 
   const totalPaginas = Math.max(1, Math.ceil(filtradas.length / ITEMS_POR_PAGINA));
   // Se acota en el render: si la lista se achica (al filtrar o al cancelar) la
