@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { LoaderCircle, TriangleAlert } from "lucide-react";
 import { mensajeDeError } from "@/lib/cliente-api";
 import Modal from "./Modal";
@@ -53,13 +53,16 @@ export function ConfirmModal({
   const [error, setError] = useState<string | null>(null);
 
   // Al reabrir arranca limpio: el error del intento anterior no tiene por qué
-  // seguir ahí cuando la persona vuelve a intentar.
-  useEffect(() => {
+  // seguir ahí cuando la persona vuelve a intentar. Se ajusta durante el render
+  // al pasar de cerrado a abierto, en vez de en un efecto.
+  const [abiertoPrevio, setAbiertoPrevio] = useState(abierto);
+  if (abierto !== abiertoPrevio) {
+    setAbiertoPrevio(abierto);
     if (abierto) {
       setProcesando(false);
       setError(null);
     }
-  }, [abierto]);
+  }
 
   const cerrarSiSePuede = () => {
     if (!procesando) alCerrar();

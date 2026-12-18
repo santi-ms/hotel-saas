@@ -208,9 +208,11 @@ export function Reservar({ slug }: { slug: string }) {
   const pasoDeLaUrl = leerPaso(parametros.get("paso"));
   const pasoUrl = pasoPedido ?? pasoDeLaUrl;
 
-  useEffect(() => {
+  const [pasoUrlPrevio, setPasoUrlPrevio] = useState(pasoDeLaUrl);
+  if (pasoDeLaUrl !== pasoUrlPrevio) {
+    setPasoUrlPrevio(pasoDeLaUrl);
     setPasoPedido(null);
-  }, [pasoDeLaUrl]);
+  }
 
   const paso: Paso = useMemo(() => {
     if (reserva) return "listo";

@@ -34,10 +34,14 @@ export default function LayoutPanel({ children }: { children: ReactNode }) {
   const cerrarCajon = useCallback(() => setAbierto(false), []);
 
   // El click en un item ya cierra el cajón, pero también se navega con el botón
-  // "atrás" del navegador, y ahí no pasa por ningún onClick.
-  useEffect(() => {
+  // "atrás" del navegador, y ahí no pasa por ningún onClick. Se ajusta durante
+  // el render al cambiar la ruta, en vez de en un efecto, para no pintar un
+  // cuadro de más con el cajón todavía abierto.
+  const [rutaPrevia, setRutaPrevia] = useState(pathname);
+  if (pathname !== rutaPrevia) {
+    setRutaPrevia(pathname);
     setAbierto(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     if (!abierto) return;
