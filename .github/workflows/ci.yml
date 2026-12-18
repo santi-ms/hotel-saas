@@ -58,8 +58,16 @@ jobs:
       # Comprueba lo que los tests no pueden: que el rol no tenga BYPASSRLS,
       # que las 10 tablas tengan RLS forzado con su policy, y que esté la
       # restricción contra sobreventa. Se saltea si no hay base configurada.
+      #
+      # El contexto `secrets` no se puede usar en un `if:` de paso: GitHub
+      # rechaza el archivo entero y el workflow ni siquiera arranca. Por eso la
+      # condición va adentro del script.
       - name: Estado del aislamiento en la base
-        if: ${{ secrets.DATABASE_URL_TEST != '' }}
-        run: npm run db:verificar
+        run: |
+          if [ -z "${DATABASE_URL:-}" ]; then
+            echo "Sin DATABASE_URL_TEST: se saltea la verificación de la base."
+            exit 0
+          fi
+          npm run db:verificar
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_TEST }}
